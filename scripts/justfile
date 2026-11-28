@@ -1,0 +1,4 @@
+import 'release.justfile'
+
+update-sharedutils:
+  git submodule update --remote

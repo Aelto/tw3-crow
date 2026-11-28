@@ -9,6 +9,13 @@
 function GetSelfInteraction(other: CBaseGameplayEffect): EEffectInteract {
   var result: EEffectInteract = wrappedMethod(other);
 
+  if (
+    this.sourceName == NameToString(SkillEnumToName(S_Sword_s05))
+    && other.sourceName == this.sourceName
+  ) {
+    return result;
+  }
+
   if (this.crow_is_effect) {
     return EI_Pass;
   }

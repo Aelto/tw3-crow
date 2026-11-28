@@ -98,6 +98,8 @@ function MakeNewEffect(
     gameplay_effect.crow_effect_type = effect;
 
     LogChannel('CROWEFFECTS', "crow_initial_proc_chance = " + effectManager.crow_effect_initial_proc_chance);
+
+    target.CROW_EFFECTS_onActorEffectReceived(gameplay_effect);
   }
 
   return gameplay_effect;

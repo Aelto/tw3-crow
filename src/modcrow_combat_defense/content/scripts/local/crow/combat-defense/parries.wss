@@ -4,7 +4,11 @@ function CROW_canParryAnything(): bool {
 }
 
 function CROW_canParryAttack(vanilla_result: bool): bool {
-  return !CROW_DefenseIsEnabled(); // false if mod enabled
+  if (!CROW_DefenseIsEnabled()) {
+    return vanilla_result;
+  }
+
+  return false;
 }
 
 function CROW_canParryArrow(out parry_info: SParryInfo): bool {

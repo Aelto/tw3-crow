@@ -2,7 +2,7 @@
   "name": "crow_combat_modules",
   "modName": "CROW Combat Modules",
   "version": "4.1.2",
-  "gameVersion": "28",
+  "gameVersion": "29",
   "description": "A modular combat package that aims to be permissive by rewarding an aggressive play-style without punishing the rest.",
   "author": "",
   "idSpace": 10000000,

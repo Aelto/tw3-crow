@@ -1,6 +1,34 @@
+@addMethod(CActor)
+function CROW_EFFECTS_onActorEffectReceived(effect: CBaseGameplayEffect) {
+  if (!this.crow_effect_manager) {
+    this.crow_effect_manager = new CROW_CriticalEffectManager in this;
+  }
+
+  this.crow_effect_manager.increaseCountersFromEffect(effect);
+}
+
 class CROW_CriticalEffectManager {
   private var burning_counter: float;
   private var burning_effect: CBaseGameplayEffect;
+
+  public function increaseCountersFromEffect(effect: CBaseGameplayEffect): bool {
+    if (!effect.crow_is_effect) {
+      return false;
+    }
+
+    if (effect.crow_effect_type == EET_Burning) {
+      this.burning_counter += effect.crow_initial_proc_chance;
+
+      if (!this.burning_effect) {
+        this.burning_effect = effect;
+      }
+      else if (effect.GetDurationLeft() > this.burning_effect.GetDurationLeft()) {
+        this.burning_effect = effect;
+      }
+    }
+
+    return true;
+  }
 
   public function findEffectToApply(
     out effects: array<CBaseGameplayEffect>,
@@ -15,17 +43,6 @@ class CROW_CriticalEffectManager {
         }
 
         continue;
-      }
-
-      if (effect.crow_effect_type == EET_Burning) {
-        this.burning_counter += effect.crow_initial_proc_chance;
-
-        if (!this.burning_effect) {
-          this.burning_effect = effect;
-        }
-        else if (effect.GetDurationLeft() > this.burning_effect.GetDurationLeft()) {
-          this.burning_effect = effect;
-        }
       }
     }
 
@@ -43,6 +60,8 @@ class CROW_CriticalEffectManager {
     if (this.burning_counter >= 1.0) {
       if (this.burning_effect) {
         output = this.burning_effect;
+        this.burning_counter -= 1;
+
         return true;
       }
     }
