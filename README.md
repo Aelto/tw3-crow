@@ -41,7 +41,7 @@ Additionally food items last much longer than their intended duration and can al
 # Endurance
 This module is standalone and is not compatible with CROW Combat Stamina (nor with the all-in-one package which bundles it), installing both would conflict.
 
-It redefines what health points and stamina mean: the health points are the easy to restore resource, they can be healed and regenerated as in the vanilla game, even in combat. Everything that used to consume something takes a toll on the health points instead: receiving hits & damage from any source, starting a fast or a heavy attack (heavy attacks cost a bit more), dodging and casting signs. As long as health points remain the endurance is left untouched.
+It redefines what health points and stamina mean: the health points are the easy to restore resource, they can be healed and regenerated as in the vanilla game, even in combat. The module also adds a passive health regeneration active during and outside of combat, the out of combat regeneration being twice as fast. Everything that used to consume something takes a toll on the health points instead: receiving hits & damage from any source, starting a fast or a heavy attack (heavy attacks cost a bit more), dodging and casting signs. As long as health points remain the endurance is left untouched.
 
 When the health points are depleted (they reach 50 HP by default) the endurance (which is the vanilla stamina under the hood) takes over: the same actions now consume the endurance, but at a much lesser amount. The player keeps fighting as long as endurance remains, once both the health points and the endurance are gone the vanilla rules apply. The depleted level is kept above 0 HP so none of the vanilla death checks can ever validate by mistake.
 

@@ -48,6 +48,9 @@ function DrainVitality(amount: float) {
     excess = amount - (vitality - CROWEND_getHealthDepletedLevel());
 
     ability_manager.ForceSetStat(BCS_Vitality, CROWEND_getHealthDepletedLevel());
+    // the vanilla drain is bypassed so the auto vitality regen effect has to
+    // be restarted for the passive regeneration to keep ticking.
+    this.StartVitalityRegen();
     ability_manager.DrainStamina(ESAT_FixedValue, excess * CROWEND_getEnduranceCostMultiplier(), 0);
 
     return;

@@ -1,0 +1,10 @@
+@wrapMethod(W3Effect_AutoVitalityRegen)
+function OnUpdate(deltaTime: float) {
+  wrappedMethod(deltaTime);
+
+  if (!isOnPlayer) {
+    return;
+  }
+
+  CROWEND_applyHealthRegeneration(deltaTime);
+}

@@ -1,0 +1,32 @@
+/// The passive health points regeneration per second while in combat, the
+/// out of combat regeneration is faster (see
+/// `CROWEND_getOutOfCombatRegenerationMultiplier`).
+function CROWEND_getHealthRegenerationPerSecond(): float {
+  return 15;
+}
+
+/// The multiplier applied to the passive health points regeneration while
+/// outside of combat.
+function CROWEND_getOutOfCombatRegenerationMultiplier(): float {
+  return 2;
+}
+
+/**
+ * Applies the passive health points regeneration of the module, active during
+ * and outside of combat.
+ */
+function CROWEND_applyHealthRegeneration(dt: float) {
+  var regen: float;
+
+  if (!thePlayer.IsAlive() || thePlayer.GetStatPercents(BCS_Vitality) >= 1) {
+    return;
+  }
+
+  regen = CROWEND_getHealthRegenerationPerSecond() * dt;
+
+  if (!thePlayer.IsInCombat()) {
+    regen *= CROWEND_getOutOfCombatRegenerationMultiplier();
+  }
+
+  thePlayer.GainStat(BCS_Vitality, regen);
+}

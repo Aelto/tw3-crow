@@ -32,6 +32,20 @@ rules apply.
 The depleted level is kept above 0 HP so none of the vanilla death checks can
 ever validate by mistake.
 
+# Health regeneration
+
+The module adds a passive health points regeneration that is active during and
+outside of combat, the out of combat regeneration is twice as fast. The values
+are functions returning a float value in `regeneration.wss`:
+
+- `CROWEND_getHealthRegenerationPerSecond` - the regeneration per
+  second while in combat (15 by default)
+- `CROWEND_getOutOfCombatRegenerationMultiplier` - the multiplier
+  applied to the regeneration while outside of combat (2 by default)
+
+The regeneration stacks with the vanilla one and with the healing effects
+(food, potions, etc).
+
 # Costs
 
 Every cost of the module is defined as a function returning a float value in
