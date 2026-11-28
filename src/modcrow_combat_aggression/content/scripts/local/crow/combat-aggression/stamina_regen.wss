@@ -1,12 +1,14 @@
 @wrapMethod(W3Effect_AutoStaminaRegen)
 function SetEffectValue() {
   var npc: CNewNPC;
+  var isHorseEntity: bool;
 
   wrappedMethod();
 
   npc = target as CNewNPC;
+  isHorseEntity = npc && npc.IsHorse();
 
-  if (!isOnPlayer && !(npc && npc.IsHorse())) {
+  if (!isOnPlayer && !isHorseEntity) {
     this.effectValue.valueAdditive *= 0.05;
     this.effectValue.valueMultiplicative *= 0.05;
     this.effectValue.valueBase *= 0.05;
