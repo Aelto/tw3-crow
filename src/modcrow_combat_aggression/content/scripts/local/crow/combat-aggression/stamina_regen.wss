@@ -1,7 +1,3 @@
-// the stamina regen of npcs is reduced so the aggression system stays in
-// control of the enemy stamina through the boosts it applies when they take
-// damage, however horses are not part of this system and must keep their
-// vanilla stamina regeneration.
 @wrapMethod(W3Effect_AutoStaminaRegen)
 function SetEffectValue() {
   var npc: CNewNPC;
