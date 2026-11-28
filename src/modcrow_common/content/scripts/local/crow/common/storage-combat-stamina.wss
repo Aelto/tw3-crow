@@ -68,7 +68,7 @@ class CROW_StorageCombatStamina {
       * (0.4 + this.cached_difficulty_scaling_inverted * 0.05)
       + (0.15 + this.cached_difficulty_scaling_inverted * 0.05);
   }
-  
+
   public function getRegenerationPerSecond(regen_point: float): float {
     return regen_point
          // start by decreasing base passive regen a bit

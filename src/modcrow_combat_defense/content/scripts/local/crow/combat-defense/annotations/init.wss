@@ -5,10 +5,13 @@ var CROW_defense_enabled: bool;
 function OnSpawned(spawnData: SEntitySpawnData) {
   wrappedMethod(spawnData);
 
-  var region: string;
-  region = AreaTypeToName(theGame.GetCommonMapManager().GetCurrentArea());
+  var region: name;
+  region = theGame.GetCommonMapManager().GetCurrentArea();
 
-  this.CROW_defense_enabled = region != "kaer_morhen"
+  var is_in_kaer_morhen: bool = region == 'AN_Kaer_Morhen'
+    || region == 'kaer_morhen';
+
+  this.CROW_defense_enabled = !is_in_kaer_morhen
     || FactsDoesExist('q001_nightmare_ended');
 }
 

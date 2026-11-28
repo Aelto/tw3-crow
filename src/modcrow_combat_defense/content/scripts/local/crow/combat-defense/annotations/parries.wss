@@ -6,12 +6,28 @@ function CanBeParried(): bool {
 // controls parrying on the input detection level
 @wrapMethod(CPlayer)
 function CanParryAttack(): bool {
-  return CROW_canParryAttack(wrappedMethod());
+  var result: bool;
+
+  result = wrappedMethod();
+  if (this == thePlayer) {
+    return CROW_canParryAttack(result);
+  }
+
+  return result;
 }
 
 @wrapMethod(W3Action_Attack)
 function IsParried(): bool {
-  return wrappedMethod() && !CROW_DefenseIsEnabled();
+  var player: CR4Player;
+  var player_is_attacker: bool;
+
+  player = attacker as CR4Player;
+
+  if (player) {
+    player_is_attacker = true;
+  }
+
+  return wrappedMethod() && (player_is_attacker || !CROW_DefenseIsEnabled());
 }
 
 @wrapMethod(CR4Player)
@@ -20,18 +36,18 @@ function PerformParryCheck(parryInfo: SParryInfo): bool {
     CROW_parryEntryPoint(this);
     return true;
   }
-  
+
   return false;
 }
 
 @wrapMethod(CActor)
-function ProcessParryInfo( 
-  attacker: CActor, 
-  target: CActor, 
-  attackSwingType: EAttackSwingType, 
-  attackSwingDir: EAttackSwingDirection, 
-  attActionName: name, 
-  attackerWeaponId: SItemUniqueId, 
+function ProcessParryInfo(
+  attacker: CActor,
+  target: CActor,
+  attackSwingType: EAttackSwingType,
+  attackSwingDir: EAttackSwingDirection,
+  attActionName: name,
+  attackerWeaponId: SItemUniqueId,
   canBeParried: bool
 ): SParryInfo {
   var result: SParryInfo = wrappedMethod(
@@ -55,6 +71,9 @@ function ProcessParryInfo(
 
 @wrapMethod(CGameplayEntity)
 function HasAbility(abilityName: name, optional includeInventoryAbl: bool): bool {
-  return (!CROW_DefenseIsEnabled() || abilityName != 'CannotBeCountered')
-      && wrappedMethod(abilityName, includeInventoryAbl);
+  if (abilityName == 'CannotBeCountered' && CROW_DefenseIsEnabled()) {
+    return false;
+  }
+
+  return wrappedMethod(abilityName, includeInventoryAbl);
 }
