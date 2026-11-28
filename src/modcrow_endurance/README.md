@@ -1,0 +1,53 @@
+# CROW - Endurance
+
+**This module is standalone: it is not compatible with CROW Combat Stamina (nor with the all-in-one package which bundles it), installing both would conflict.**
+
+It redefines what health points and stamina mean: stamina becomes the
+"endurance", a resource that only starts to deplete once the health points are
+gone.
+
+# Design
+
+The health points are the easy to restore resource: they can be healed and
+regenerated as in the vanilla game, even in combat.
+
+Everything that used to consume something takes a toll on the health points
+instead:
+
+- receiving hits & damage from any source
+- starting a fast attack
+- starting a heavy attack (costs a bit more than a fast attack)
+- dodging
+- casting signs
+
+As long as health points remain the endurance is left untouched.
+
+When the health points are depleted the endurance (which is the vanilla stamina
+under the hood) takes over: the same actions now consume the endurance, but at
+a much lesser amount. The player keeps fighting as long as endurance remains,
+once both the health points and the endurance are gone the vanilla rules apply.
+
+# Costs
+
+Every cost of the module is defined as a function returning a float value in
+`costs.wss`:
+
+- `CROW_endurance_getHealthCostMultiplier` - the global multiplier applied to
+  the health points cost of every action, common to all the other costs
+- `CROW_endurance_getEnduranceCostMultiplier` - the global multiplier applied
+  to the health points cost when the health points are depleted and the
+  endurance is consumed instead
+- `CROW_endurance_getFastAttackCost` - the health points cost of a fast attack
+- `CROW_endurance_getHeavyAttackCost` - the health points cost of a heavy attack
+- `CROW_endurance_getDodgeCost` - the health points cost of a dodge or a roll
+- `CROW_endurance_getSignCost` - the health points cost of casting a sign
+
+The actions outside of this list (sprinting, jumping, swimming, etc) keep
+their vanilla costs, and paying them costs health points while the health
+points are not depleted.
+
+# Restoring the endurance
+
+There is no way to restore the endurance yet: the automatic stamina
+regeneration is disabled by the module and how the endurance will be restored
+is still being figured out. A later version of the module will define it.

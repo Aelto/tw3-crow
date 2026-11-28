@@ -1,0 +1,57 @@
+@wrapMethod(CActor)
+function DrainVitality(amount: float) {
+  var ability_manager: W3AbilityManager;
+  var player: CR4Player;
+  var vitality: float;
+  var excess: float;
+
+  if (this != thePlayer) {
+    wrappedMethod(amount);
+    return;
+  }
+
+  player = this as CR4Player;
+
+  // ciri has her own gameplay rules, the module does not apply to her
+  if (player && player.IsCiri()) {
+    wrappedMethod(amount);
+    return;
+  }
+
+  ability_manager = this.GetAbilityManager();
+
+  if (!ability_manager || !ability_manager.IsInitialized() || !this.IsAlive()) {
+    wrappedMethod(amount);
+    return;
+  }
+
+  vitality = this.GetStat(BCS_Vitality);
+
+  // the health points are depleted: the damage is dealt to the endurance at a
+  // much lesser amount instead, allowing the player to keep fighting as long
+  // as endurance remains.
+  if (vitality <= 0) {
+    if (this.GetStat(BCS_Stamina) > 0) {
+      ability_manager.DrainStamina(ESAT_FixedValue, amount * CROW_endurance_getEnduranceCostMultiplier(), 0);
+    }
+    else {
+      wrappedMethod(amount);
+    }
+
+    return;
+  }
+
+  // the hit empties the health points: they are clamped at 0 instead of
+  // triggering the vanilla death, the excess is dealt to the endurance at a
+  // much lesser amount.
+  if (amount >= vitality && this.GetStat(BCS_Stamina) > 0) {
+    excess = amount - vitality;
+
+    ability_manager.ForceSetStat(BCS_Vitality, 0);
+    ability_manager.DrainStamina(ESAT_FixedValue, excess * CROW_endurance_getEnduranceCostMultiplier(), 0);
+
+    return;
+  }
+
+  wrappedMethod(amount);
+}

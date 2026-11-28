@@ -1,0 +1,10 @@
+@wrapMethod(W3EffectManager)
+function CacheStatUpdate(stat: EBaseCharacterStats, value: float) {
+  // the endurance does not regenerate automatically, how it is restored will
+  // be defined in a later version of the module.
+  if (stat == BCS_Stamina && this.ownerIsWitcher) {
+    return;
+  }
+
+  wrappedMethod(stat, value);
+}

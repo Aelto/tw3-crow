@@ -1,0 +1,43 @@
+/**
+ * Returns the health points cost of an action covered by the module, the
+ * continuous drains (whirl, rend, sign streams) are per second values scaled
+ * by the `dt` of the drain.
+ *
+ * Returns -1 when the action is not covered by the module, those keep their
+ * vanilla cost.
+ */
+function CROW_endurance_getActionCost(
+  action: EStaminaActionType,
+  dt: float,
+  abilityName: name
+): float {
+  var cost: float;
+
+  if (action == ESAT_LightAttack) {
+    cost = CROW_endurance_getFastAttackCost();
+  }
+  else if (action == ESAT_HeavyAttack || action == ESAT_SuperHeavyAttack) {
+    cost = CROW_endurance_getHeavyAttackCost();
+  }
+  else if (action == ESAT_Dodge || action == ESAT_Roll || action == ESAT_Evade) {
+    cost = CROW_endurance_getDodgeCost();
+  }
+  else if (action == ESAT_Ability) {
+    // whirl & rend are heavy attacks, every other ability is a sign
+    if (abilityName == 'sword_s1' || abilityName == 'sword_s2') {
+      cost = CROW_endurance_getHeavyAttackCost();
+    }
+    else {
+      cost = CROW_endurance_getSignCost();
+    }
+  }
+  else {
+    return -1;
+  }
+
+  if (dt > 0) {
+    cost *= dt;
+  }
+
+  return cost;
+}

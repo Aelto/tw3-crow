@@ -6,6 +6,7 @@ CROW is a modular package, it consists of multiple mods that you can install ind
 - CROW Aggression: ties the aggression level of your enemies with their stamina, adjust their behaviour to be less predictable
 - Optional modules, not included in the all-in-one package:
   - CROW Combat Regeneration: adds challenge by limiting how easily you can heal back from your mistakes.
+  - CROW Endurance: turns stamina into the "endurance", a resource that only starts to deplete once the health points are gone. Not compatible with CROW Combat Stamina.
 
 # Combat Stamina
 Unlike stamina systems where you are punished for doing actions by losing stamina, this mod goes the opposite way by drastically decreasing the stamina you'd get by playing passively (passive regeneration) and by giving you an incentive to play aggressively.
@@ -36,6 +37,15 @@ However a lowered health regeneration with nothing else in return would make all
 For this reason on top of the health regeneration decrease, Geralt receives only half the damage it would normally take so when you take a hit half the punishment comes as health loss and the other half comes later on as you'll try to heal it back.
 
 Additionally food items last much longer than their intended duration and can also stack, you can for example eat two Bread which will result in two health regeneration effects that both last 20 minutes each. This gives you control over the amount of health and the speed at which it comes back for the scenarios where you may have to quickly heal back to full life without having to stare at the screen for twenty minutes, but doing so too often will come at a price as your food stock will quickly vanish.
+
+# Endurance
+This module is standalone and is not compatible with CROW Combat Stamina (nor with the all-in-one package which bundles it), installing both would conflict.
+
+It redefines what health points and stamina mean: the health points are the easy to restore resource, they can be healed and regenerated as in the vanilla game, even in combat. Everything that used to consume something takes a toll on the health points instead: receiving hits & damage from any source, starting a fast or a heavy attack (heavy attacks cost a bit more), dodging and casting signs. As long as health points remain the endurance is left untouched.
+
+When the health points are depleted the endurance (which is the vanilla stamina under the hood) takes over: the same actions now consume the endurance, but at a much lesser amount. The player keeps fighting as long as endurance remains, once both the health points and the endurance are gone the vanilla rules apply.
+
+There is no way to restore the endurance yet: the automatic stamina regeneration is disabled by the module and how the endurance will be restored is still being figured out, a later version of the module will define it.
 
 # Installing
  - Go to the [latest release](./tw3-crow/latest) and download the archive

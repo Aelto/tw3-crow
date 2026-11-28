@@ -1,0 +1,55 @@
+@wrapMethod(CActor)
+function DrainStamina(
+  action: EStaminaActionType,
+  optional fixedCost: float,
+  optional fixedDelay: float,
+  optional abilityName: name,
+  optional dt: float,
+  optional costMult: float
+) {
+  var ability_manager: W3AbilityManager;
+  var cost: float;
+  var delay: float;
+  var player: CR4Player;
+
+  if (this != thePlayer) {
+    wrappedMethod(action, fixedCost, fixedDelay, abilityName, dt, costMult);
+    return;
+  }
+
+  player = this as CR4Player;
+
+  // ciri has her own gameplay rules, the module does not apply to her
+  if (player && player.IsCiri()) {
+    wrappedMethod(action, fixedCost, fixedDelay, abilityName, dt, costMult);
+    return;
+  }
+
+  ability_manager = this.GetAbilityManager();
+
+  if (!ability_manager || !ability_manager.IsInitialized() || !this.IsAlive()) {
+    wrappedMethod(action, fixedCost, fixedDelay, abilityName, dt, costMult);
+    return;
+  }
+
+  cost = CROW_endurance_getActionCost(action, dt, abilityName);
+
+  if (cost < 0) {
+    ability_manager.GetStaminaActionCost(action, cost, delay, fixedCost, fixedDelay, abilityName, dt, costMult);
+  }
+
+  if (cost <= 0) {
+    return;
+  }
+
+  if (this.GetStat(BCS_Vitality) > 0) {
+    // while the health points are not depleted the actions consume health
+    // points, the endurance is left untouched.
+    this.DrainVitality(cost * CROW_endurance_getHealthCostMultiplier());
+  }
+  else {
+    // the health points are depleted: the actions consume the endurance at a
+    // much lesser amount instead.
+    ability_manager.DrainStamina(ESAT_FixedValue, cost * CROW_endurance_getEnduranceCostMultiplier(), 0);
+  }
+}

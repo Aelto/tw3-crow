@@ -23,6 +23,7 @@ call :movetorelease modcrow_combat_aggression true
 call :movetorelease modcrow_combat_effects true
 :: this one is not included in the bundled version as it is still a wip
 call :movetorelease modcrow_combat_regeneration false
+call :movetorelease modcrow_endurance false
 
 copy "%modpath%\info.json" "%modpath%\release.bundled\mods\modCROW\content\info.json" /y
 call compileblob
