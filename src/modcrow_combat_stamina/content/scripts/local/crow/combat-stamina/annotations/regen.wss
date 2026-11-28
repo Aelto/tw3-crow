@@ -1,6 +1,9 @@
 @wrapMethod(W3RegenEffect)
 function OnUpdate(dt : float) {
-  CROW_staminaRegenPointTick(dt);
+  if (isOnPlayer) {
+    CROW_staminaRegenPointTick(dt);
+  }
+
   wrappedMethod(dt);
 }
 
