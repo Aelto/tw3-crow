@@ -18,15 +18,12 @@ function DrainStamina(
   }
 
   player = this as CR4Player;
-
-  // ciri has her own gameplay rules, the module does not apply to her
   if (player && player.IsCiri()) {
     wrappedMethod(action, fixedCost, fixedDelay, abilityName, dt, costMult);
     return;
   }
 
   ability_manager = this.GetAbilityManager();
-
   if (!ability_manager || !ability_manager.IsInitialized() || !this.IsAlive()) {
     wrappedMethod(action, fixedCost, fixedDelay, abilityName, dt, costMult);
     return;

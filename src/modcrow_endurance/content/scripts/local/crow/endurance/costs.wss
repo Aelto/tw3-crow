@@ -16,25 +16,25 @@ function CROWEND_getHealthCostMultiplier(): float {
 /// points cost it takes. A much lesser amount as the endurance cannot be
 /// regenerated automatically and is far harder to restore than health.
 function CROWEND_getEnduranceCostMultiplier(): float {
-  return 0.25;
+  return 0.1;
 }
 
 /// The health points cost of starting a fast attack
 function CROWEND_getFastAttackCost(): float {
-  return 40;
+  return 10;
 }
 
 /// The health points cost of starting a heavy attack
 function CROWEND_getHeavyAttackCost(): float {
-  return 60;
+  return 15;
 }
 
 /// The health points cost of dodging or rolling
 function CROWEND_getDodgeCost(): float {
-  return 30;
+  return 50;
 }
 
 /// The health points cost of casting a sign
 function CROWEND_getSignCost(): float {
-  return 50;
+  return 150;
 }
