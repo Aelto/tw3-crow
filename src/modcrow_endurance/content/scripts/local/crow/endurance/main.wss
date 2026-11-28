@@ -6,6 +6,22 @@
  * Returns -1 when the action is not covered by the module, those keep their
  * vanilla cost.
  */
+/**
+ * Returns true when the health points are at depleted levels, from that point
+ * on the endurance (stamina under the hood) is consumed instead.
+ */
+function CROW_endurance_isHealthDepleted(): bool {
+  return thePlayer.GetStat(BCS_Vitality) <= CROW_endurance_getHealthDepletedLevel();
+}
+
+/**
+ * Returns the health points cost of an action covered by the module, the
+ * continuous drains (whirl, rend, sign streams) are per second values scaled
+ * by the `dt` of the drain.
+ *
+ * Returns -1 when the action is not covered by the module, those keep their
+ * vanilla cost.
+ */
 function CROW_endurance_getActionCost(
   action: EStaminaActionType,
   dt: float,

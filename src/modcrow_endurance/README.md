@@ -22,10 +22,15 @@ instead:
 
 As long as health points remain the endurance is left untouched.
 
-When the health points are depleted the endurance (which is the vanilla stamina
-under the hood) takes over: the same actions now consume the endurance, but at
-a much lesser amount. The player keeps fighting as long as endurance remains,
-once both the health points and the endurance are gone the vanilla rules apply.
+When the health points are depleted (they reach 50 HP by default, see
+`CROW_endurance_getHealthDepletedLevel`) the endurance (which is the vanilla
+stamina under the hood) takes over: the same actions now consume the endurance,
+but at a much lesser amount. The player keeps fighting as long as endurance
+remains, once both the health points and the endurance are gone the vanilla
+rules apply.
+
+The depleted level is kept above 0 HP so none of the vanilla death checks can
+ever validate by mistake.
 
 # Costs
 
@@ -34,6 +39,8 @@ Every cost of the module is defined as a function returning a float value in
 
 - `CROW_endurance_getHealthCostMultiplier` - the global multiplier applied to
   the health points cost of every action, common to all the other costs
+- `CROW_endurance_getHealthDepletedLevel` - the health points level under
+  which the health points are considered depleted (50 HP by default)
 - `CROW_endurance_getEnduranceCostMultiplier` - the global multiplier applied
   to the health points cost when the health points are depleted and the
   endurance is consumed instead

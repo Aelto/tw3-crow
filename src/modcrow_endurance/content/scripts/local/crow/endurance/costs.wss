@@ -1,3 +1,10 @@
+/// The health points level under which the health points are considered
+/// depleted and the endurance takes over. It is kept above 0 so none of the
+/// vanilla death checks can ever validate by mistake.
+function CROW_endurance_getHealthDepletedLevel(): float {
+  return 50;
+}
+
 /// The global multiplier applied to the health points cost of every action
 /// covered by the module, it is common to all the other costs.
 function CROW_endurance_getHealthCostMultiplier(): float {

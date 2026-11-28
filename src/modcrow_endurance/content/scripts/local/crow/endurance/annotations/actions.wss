@@ -42,7 +42,7 @@ function DrainStamina(
     return;
   }
 
-  if (this.GetStat(BCS_Vitality) > 0) {
+  if (!CROW_endurance_isHealthDepleted()) {
     // while the health points are not depleted the actions consume health
     // points, the endurance is left untouched.
     this.DrainVitality(cost * CROW_endurance_getHealthCostMultiplier());
