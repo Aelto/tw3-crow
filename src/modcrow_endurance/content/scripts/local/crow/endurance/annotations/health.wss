@@ -30,9 +30,9 @@ function DrainVitality(amount: float) {
   // the health points are depleted: the damage is dealt to the endurance at a
   // much lesser amount instead, allowing the player to keep fighting as long
   // as endurance remains.
-  if (CROW_endurance_isHealthDepleted()) {
+  if (CROWEND_isHealthDepleted()) {
     if (this.GetStat(BCS_Stamina) > 0) {
-      ability_manager.DrainStamina(ESAT_FixedValue, amount * CROW_endurance_getEnduranceCostMultiplier(), 0);
+      ability_manager.DrainStamina(ESAT_FixedValue, amount * CROWEND_getEnduranceCostMultiplier(), 0);
     }
     else {
       wrappedMethod(amount);
@@ -44,11 +44,11 @@ function DrainVitality(amount: float) {
   // the hit empties the health points down to the depleted level: they are
   // clamped there instead of triggering the vanilla death, the excess is
   // dealt to the endurance at a much lesser amount.
-  if (amount >= vitality - CROW_endurance_getHealthDepletedLevel() && this.GetStat(BCS_Stamina) > 0) {
-    excess = amount - (vitality - CROW_endurance_getHealthDepletedLevel());
+  if (amount >= vitality - CROWEND_getHealthDepletedLevel() && this.GetStat(BCS_Stamina) > 0) {
+    excess = amount - (vitality - CROWEND_getHealthDepletedLevel());
 
-    ability_manager.ForceSetStat(BCS_Vitality, CROW_endurance_getHealthDepletedLevel());
-    ability_manager.DrainStamina(ESAT_FixedValue, excess * CROW_endurance_getEnduranceCostMultiplier(), 0);
+    ability_manager.ForceSetStat(BCS_Vitality, CROWEND_getHealthDepletedLevel());
+    ability_manager.DrainStamina(ESAT_FixedValue, excess * CROWEND_getEnduranceCostMultiplier(), 0);
 
     return;
   }

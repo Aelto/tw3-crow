@@ -1,28 +1,16 @@
-/**
- * Returns the health points cost of an action covered by the module, the
- * continuous drains (whirl, rend, sign streams) are per second values scaled
- * by the `dt` of the drain.
- *
- * Returns -1 when the action is not covered by the module, those keep their
- * vanilla cost.
- */
-/**
- * Returns true when the health points are at depleted levels, from that point
- * on the endurance (stamina under the hood) is consumed instead.
- */
-function CROW_endurance_isHealthDepleted(): bool {
-  return thePlayer.GetStat(BCS_Vitality) <= CROW_endurance_getHealthDepletedLevel();
+/// Returns true when the health points are at depleted levels, from that point
+/// on the endurance (stamina under the hood) is consumed instead.
+function CROWEND_isHealthDepleted(): bool {
+  return thePlayer.GetStat(BCS_Vitality) <= CROWEND_getHealthDepletedLevel();
 }
 
-/**
- * Returns the health points cost of an action covered by the module, the
- * continuous drains (whirl, rend, sign streams) are per second values scaled
- * by the `dt` of the drain.
- *
- * Returns -1 when the action is not covered by the module, those keep their
- * vanilla cost.
- */
-function CROW_endurance_getActionCost(
+/// Returns the health points cost of an action covered by the module, the
+/// continuous drains (whirl, rend, sign streams) are per second values scaled
+/// by the `dt` of the drain.
+///
+/// Returns -1 when the action is not covered by the module, those keep their
+/// vanilla cost.
+function CROWEND_getActionCost(
   action: EStaminaActionType,
   dt: float,
   abilityName: name
@@ -30,21 +18,21 @@ function CROW_endurance_getActionCost(
   var cost: float;
 
   if (action == ESAT_LightAttack) {
-    cost = CROW_endurance_getFastAttackCost();
+    cost = CROWEND_getFastAttackCost();
   }
   else if (action == ESAT_HeavyAttack || action == ESAT_SuperHeavyAttack) {
-    cost = CROW_endurance_getHeavyAttackCost();
+    cost = CROWEND_getHeavyAttackCost();
   }
   else if (action == ESAT_Dodge || action == ESAT_Roll || action == ESAT_Evade) {
-    cost = CROW_endurance_getDodgeCost();
+    cost = CROWEND_getDodgeCost();
   }
   else if (action == ESAT_Ability) {
     // whirl & rend are heavy attacks, every other ability is a sign
     if (abilityName == 'sword_s1' || abilityName == 'sword_s2') {
-      cost = CROW_endurance_getHeavyAttackCost();
+      cost = CROWEND_getHeavyAttackCost();
     }
     else {
-      cost = CROW_endurance_getSignCost();
+      cost = CROWEND_getSignCost();
     }
   }
   else {

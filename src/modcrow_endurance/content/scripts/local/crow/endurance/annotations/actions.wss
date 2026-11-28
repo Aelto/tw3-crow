@@ -32,24 +32,37 @@ function DrainStamina(
     return;
   }
 
-  cost = CROW_endurance_getActionCost(action, dt, abilityName);
+  cost = CROWEND_getActionCost(action, dt, abilityName);
 
   if (cost < 0) {
-    ability_manager.GetStaminaActionCost(action, cost, delay, fixedCost, fixedDelay, abilityName, dt, costMult);
+    ability_manager.GetStaminaActionCost(
+      action,
+      cost,
+      delay,
+      fixedCost,
+      fixedDelay,
+      abilityName,
+      dt,
+      costMult
+    );
   }
 
   if (cost <= 0) {
     return;
   }
 
-  if (!CROW_endurance_isHealthDepleted()) {
+  if (!CROWEND_isHealthDepleted()) {
     // while the health points are not depleted the actions consume health
     // points, the endurance is left untouched.
-    this.DrainVitality(cost * CROW_endurance_getHealthCostMultiplier());
+    this.DrainVitality(cost * CROWEND_getHealthCostMultiplier());
   }
   else {
     // the health points are depleted: the actions consume the endurance at a
     // much lesser amount instead.
-    ability_manager.DrainStamina(ESAT_FixedValue, cost * CROW_endurance_getEnduranceCostMultiplier(), 0);
+    ability_manager.DrainStamina(
+      ESAT_FixedValue,
+      cost * CROWEND_getEnduranceCostMultiplier(),
+      0
+    );
   }
 }

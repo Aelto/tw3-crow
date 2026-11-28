@@ -23,7 +23,7 @@ instead:
 As long as health points remain the endurance is left untouched.
 
 When the health points are depleted (they reach 50 HP by default, see
-`CROW_endurance_getHealthDepletedLevel`) the endurance (which is the vanilla
+`CROWEND_getHealthDepletedLevel`) the endurance (which is the vanilla
 stamina under the hood) takes over: the same actions now consume the endurance,
 but at a much lesser amount. The player keeps fighting as long as endurance
 remains, once both the health points and the endurance are gone the vanilla
@@ -37,17 +37,17 @@ ever validate by mistake.
 Every cost of the module is defined as a function returning a float value in
 `costs.wss`:
 
-- `CROW_endurance_getHealthCostMultiplier` - the global multiplier applied to
+- `CROWEND_getHealthCostMultiplier` - the global multiplier applied to
   the health points cost of every action, common to all the other costs
-- `CROW_endurance_getHealthDepletedLevel` - the health points level under
+- `CROWEND_getHealthDepletedLevel` - the health points level under
   which the health points are considered depleted (50 HP by default)
-- `CROW_endurance_getEnduranceCostMultiplier` - the global multiplier applied
+- `CROWEND_getEnduranceCostMultiplier` - the global multiplier applied
   to the health points cost when the health points are depleted and the
   endurance is consumed instead
-- `CROW_endurance_getFastAttackCost` - the health points cost of a fast attack
-- `CROW_endurance_getHeavyAttackCost` - the health points cost of a heavy attack
-- `CROW_endurance_getDodgeCost` - the health points cost of a dodge or a roll
-- `CROW_endurance_getSignCost` - the health points cost of casting a sign
+- `CROWEND_getFastAttackCost` - the health points cost of a fast attack
+- `CROWEND_getHeavyAttackCost` - the health points cost of a heavy attack
+- `CROWEND_getDodgeCost` - the health points cost of a dodge or a roll
+- `CROWEND_getSignCost` - the health points cost of casting a sign
 
 The actions outside of this list (sprinting, jumping, swimming, etc) keep
 their vanilla costs, and paying them costs health points while the health

@@ -1,13 +1,13 @@
 /// The health points level under which the health points are considered
 /// depleted and the endurance takes over. It is kept above 0 so none of the
 /// vanilla death checks can ever validate by mistake.
-function CROW_endurance_getHealthDepletedLevel(): float {
+function CROWEND_getHealthDepletedLevel(): float {
   return 50;
 }
 
 /// The global multiplier applied to the health points cost of every action
 /// covered by the module, it is common to all the other costs.
-function CROW_endurance_getHealthCostMultiplier(): float {
+function CROWEND_getHealthCostMultiplier(): float {
   return 1;
 }
 
@@ -15,26 +15,26 @@ function CROW_endurance_getHealthCostMultiplier(): float {
 /// is consumed instead, this global multiplier defines how much of the health
 /// points cost it takes. A much lesser amount as the endurance cannot be
 /// regenerated automatically and is far harder to restore than health.
-function CROW_endurance_getEnduranceCostMultiplier(): float {
+function CROWEND_getEnduranceCostMultiplier(): float {
   return 0.25;
 }
 
 /// The health points cost of starting a fast attack
-function CROW_endurance_getFastAttackCost(): float {
+function CROWEND_getFastAttackCost(): float {
   return 40;
 }
 
 /// The health points cost of starting a heavy attack
-function CROW_endurance_getHeavyAttackCost(): float {
+function CROWEND_getHeavyAttackCost(): float {
   return 60;
 }
 
 /// The health points cost of dodging or rolling
-function CROW_endurance_getDodgeCost(): float {
+function CROWEND_getDodgeCost(): float {
   return 30;
 }
 
 /// The health points cost of casting a sign
-function CROW_endurance_getSignCost(): float {
+function CROWEND_getSignCost(): float {
   return 50;
 }
