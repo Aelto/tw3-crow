@@ -1,10 +1,36 @@
+/// The module owns the passive health regeneration: rather than stacking its
+/// own regeneration on top of the vanilla one it adjusts the amount of health
+/// the vanilla auto vitality regeneration effect provides, both during and
+/// outside of combat.
 @wrapMethod(W3Effect_AutoVitalityRegen)
-function OnUpdate(deltaTime: float) {
-  wrappedMethod(deltaTime);
+function SetEffectValue() {
+  var in_combat: bool;
+
+  wrappedMethod();
 
   if (!isOnPlayer) {
     return;
   }
 
-  CROWEND_applyHealthRegeneration(deltaTime);
+  in_combat = false;
+  if (cachedPlayer) {
+    in_combat = cachedPlayer.IsInCombat();
+  }
+
+  // the effectValue components translate to `valueAdditive
+  // + valueMultiplicative * max vitality` health points per second, setting
+  // the additive to the module value makes the regen exact.
+  effectValue.valueAdditive = CROWEND_getHealthRegenerationPerSecond();
+  effectValue.valueMultiplicative = 0;
+  effectValue.valueBase = 0;
+
+  if (!in_combat) {
+    effectValue.valueAdditive *= CROWEND_getOutOfCombatRegenerationMultiplier();
+  }
+
+  // the vanilla wrapper adds the accessibility auto heal bonus on top of the
+  // regen, it is preserved.
+  if (isAccessibilityAutoHealOn) {
+    effectValue.valueAdditive += accessibilityMulCurr;
+  }
 }

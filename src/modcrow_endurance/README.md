@@ -34,17 +34,19 @@ ever validate by mistake.
 
 # Health regeneration
 
-The module adds a passive health points regeneration that is active during and
-outside of combat, the out of combat regeneration is twice as fast. The values
-are functions returning a float value in `regeneration.wss`:
+The module adjusts the amount of health the vanilla auto vitality
+regeneration effect (`W3Effect_AutoVitalityRegen`) provides: the passive
+health points regeneration is active during and outside of combat, the out of
+combat regeneration is twice as fast. The values are functions returning a
+float value in `regeneration.wss`:
 
 - `CROWEND_getHealthRegenerationPerSecond` - the regeneration per
   second while in combat (15 by default)
 - `CROWEND_getOutOfCombatRegenerationMultiplier` - the multiplier
   applied to the regeneration while outside of combat (2 by default)
 
-The regeneration stacks with the vanilla one and with the healing effects
-(food, potions, etc).
+The vanilla regeneration values are replaced by the ones of the module, the
+healing effects (food, potions, etc) still stack on top.
 
 # Costs
 
