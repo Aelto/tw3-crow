@@ -3,6 +3,45 @@ function CanBeParried(): bool {
   return wrappedMethod() || this.victim == thePlayer && CROW_canParryAnything();
 }
 
+@wrapMethod(W3ArrowProjectile)
+function OnProjectileCollision(
+  pos: Vector,
+  normal: Vector,
+  collidingComponent: CComponent,
+  hitCollisionsGroups: array<name>,
+  actorIndex: int,
+  shapeIndex: int
+): bool {
+  var victim: CGameplayEntity;
+  var result: bool;
+  var victim_is_player: bool;
+
+  if (collidingComponent) {
+    victim = collidingComponent.GetEntity() as CGameplayEntity;
+  }
+
+  victim_is_player = victim == thePlayer;
+
+  if (victim_is_player) {
+    FactsAdd('CROW_OnProjectCollisionEvent');
+  }
+
+  result = wrappedMethod(
+    pos,
+    normal,
+    collidingComponent,
+    hitCollisionsGroups,
+    actorIndex,
+    shapeIndex
+  );
+
+  if (victim_is_player) {
+    FactsRemove('CROW_OnProjectCollisionEvent');
+  }
+
+  return result;
+}
+
 // controls parrying on the input detection level
 @wrapMethod(CPlayer)
 function CanParryAttack(): bool {
@@ -32,12 +71,13 @@ function IsParried(): bool {
 
 @wrapMethod(CR4Player)
 function PerformParryCheck(parryInfo: SParryInfo): bool {
-  if (wrappedMethod(parryInfo)) {
+  var result: bool = wrappedMethod(parryInfo);
+
+  if (result && !CROW_isArrowCollision()) {
     CROW_parryEntryPoint(this);
-    return true;
   }
 
-  return false;
+  return result;
 }
 
 @wrapMethod(CActor)
