@@ -4,11 +4,15 @@ function CROW_canParryAnything(): bool {
 }
 
 function CROW_canParryAttack(vanilla_result: bool): bool {
-  if (!CROW_DefenseIsEnabled()) {
+  if (!CROW_DefenseIsEnabled() || CROW_isArrowCollision()) {
     return vanilla_result;
   }
 
   return false;
+}
+
+function CROW_isArrowCollision(): bool {
+  return FactsDoesExist('CROW_OnProjectCollisionEvent');
 }
 
 function CROW_canParryArrow(out parry_info: SParryInfo): bool {

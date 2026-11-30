@@ -53,12 +53,11 @@ function OnCombatActionEndComplete() {
 
 @wrapMethod(CR4Player)
 function PerformParryCheck(parryInfo: SParryInfo): bool {
-  if (wrappedMethod(parryInfo)) {
-    if (parryInfo.target == thePlayer) {
-      CROW_counterEntryPoint(this);
-    }
-    return true;
+  var result: bool = wrappedMethod(parryInfo);
+
+  if (result && parryInfo.target == thePlayer && !CROW_isArrowCollision()) {
+    CROW_counterEntryPoint(this);
   }
-  
-  return false;
+
+  return result;
 }
