@@ -1,0 +1,18 @@
+/// The amount of endurance restored by the player for every hour meditated.
+function CROWEND_getMeditationEndurancePerHour(): float {
+  return 5;
+}
+
+/// The time to live in seconds of the fact added for every hour meditated,
+/// once it expires the hour stops counting toward the meditation limit (15
+/// minutes by default).
+function CROWEND_getMeditationFactTimeToLive(): int {
+  return 900;
+}
+
+/// The limit of the sum of the facts added by the hours meditated: once the
+/// sum of the facts still alive reaches it the meditation stops granting
+/// endurance until the older facts expire (10 by default).
+function CROWEND_getMeditationFactsSumLimit(): int {
+  return 10;
+}

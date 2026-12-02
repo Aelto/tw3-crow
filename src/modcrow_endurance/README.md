@@ -87,15 +87,15 @@ The endurance cannot be regenerated automatically: the vanilla stamina
 regeneration is multiplied down to 0 by the module
 (`CROWEND_getStaminaRegenerationMultiplier`, enforced for every stamina
 regeneration effect including while guarding) and the stamina gain triggered
-by the runeword 10 is blocked, how the endurance will be restored outside of
-food is still being figured out.
+by the runeword 10 is blocked.
 
-Consuming food (edibles and drinks) is the first way to restore it: the base
-endurance value is multiplied by the quality level of the consumed item and
-reduced while in combat. The item tooltips display the amount of endurance
-the food restores with an `Endurance +<amount>` line.
+Two actions restore it: consuming food and meditating.
 
-The values are functions returning a float value in `costs.wss`:
+Consuming food (edibles and drinks) restores it by an amount scaling with
+the quality level of the item, reduced while in combat. The item tooltips
+display the amount of endurance the food restores with an
+`Endurance +<amount>` line. The values are functions returning a float value
+in `costs.wss`:
 
 - `CROWEND_getFoodEnduranceMultiplier` - the base amount of endurance
   restored by consuming food, multiplied by the quality level of the item
@@ -103,3 +103,28 @@ The values are functions returning a float value in `costs.wss`:
 - `CROWEND_getFoodEnduranceCombatMultiplier` - the multiplier applied to the
   endurance gain while in combat, it controls the reduction (or the increase
   if it were above 1) of the gain (0.5 by default)
+
+# Meditation
+
+Meditating restores the endurance by a fixed amount per hour meditated.
+
+Every hour adds a fact with a limited time to live so the granted hours
+expire individually: meditating for 4 hours then for 3 more a few minutes
+later still counts as 7 hours, the hours are not consumed all at once and
+older hours stop counting as their facts expire. Once the sum of the facts
+still alive reaches the limit the meditation stops granting endurance until
+the older facts expire, and an hour with the endurance already full does not
+add any fact.
+
+When the meditation ends a hud message reports how much endurance was gained
+or that the player meditated recently and no endurance benefits were
+granted.
+
+The values are functions returning a value in `meditation.wss`:
+
+- `CROWEND_getMeditationEndurancePerHour` - the endurance restored by
+  every hour meditated (5 by default)
+- `CROWEND_getMeditationFactTimeToLive` - the time to live in seconds of the
+  fact added by every hour meditated (900 by default, 15 minutes)
+- `CROWEND_getMeditationFactsSumLimit` - the limit of the sum of the facts
+  added by the hours still alive (10 by default)
