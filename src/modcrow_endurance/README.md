@@ -106,7 +106,10 @@ in `costs.wss`:
 
 # Meditation
 
-Meditating restores the endurance by a fixed amount per hour meditated.
+Meditating restores the endurance by a base amount per hour meditated, every
+hour meditated while the player is sheltered grants a bonus amount on top of
+it. The player counts as sheltered while inside a house or a cave, or within
+the search radius of a sign post, a merchant or a campfire.
 
 Every hour adds a fact with a limited time to live so the granted hours
 expire individually: meditating for 4 hours then for 3 more a few minutes
@@ -122,8 +125,13 @@ granted.
 
 The values are functions returning a value in `meditation.wss`:
 
-- `CROWEND_getMeditationEndurancePerHour` - the endurance restored by
-  every hour meditated (5 by default)
+- `CROWEND_getMeditationEndurancePerHour` - the base endurance restored
+  by every hour meditated (2.5 by default)
+- `CROWEND_getMeditationBonusEndurancePerHour` - the bonus endurance
+  restored by every hour meditated while the player is sheltered (2.5 by
+  default)
+- `CROWEND_getMeditationBonusSearchRadius` - the search radius around the
+  player in which the sheltering spots count (10 by default)
 - `CROWEND_getMeditationFactTimeToLive` - the time to live in seconds of the
   fact added by every hour meditated (900 by default, 15 minutes)
 - `CROWEND_getMeditationFactsSumLimit` - the limit of the sum of the facts

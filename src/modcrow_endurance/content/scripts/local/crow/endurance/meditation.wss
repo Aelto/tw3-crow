@@ -1,6 +1,63 @@
-/// The amount of endurance restored by the player for every hour meditated.
+/// The base amount of endurance restored by the player for every hour
+/// meditated.
 function CROWEND_getMeditationEndurancePerHour(): float {
-  return 5;
+  return 2.5;
+}
+
+/// The bonus endurance restored by every hour meditated while the player is
+/// sheltered (see `CROWEND_isMeditationSpotSheltered`).
+function CROWEND_getMeditationBonusEndurancePerHour(): float {
+  return 2.5;
+}
+
+/// The search radius around the player in which the sheltering spots (sign
+/// posts, merchants and campfires) count for the bonus endurance gain.
+function CROWEND_getMeditationBonusSearchRadius(): float {
+  return 10;
+}
+
+/// Returns true when the player is sheltered: inside a house or a cave, or
+/// within the search radius of a sign post, a merchant or a campfire. The
+/// spots are found through their vanilla template tags.
+function CROWEND_isMeditationSpotSheltered(): bool {
+  var entities: array<CEntity>;
+
+  // inside a house or a cave
+  if (thePlayer.IsInInterior()) {
+    return true;
+  }
+
+  entities.Clear();
+  theGame.GetEntitiesByTag('SignPost', entities);
+  if (CROWEND_hasEntityNearby(entities)) {
+    return true;
+  }
+
+  entities.Clear();
+  theGame.GetEntitiesByTag('merchant', entities);
+  if (CROWEND_hasEntityNearby(entities)) {
+    return true;
+  }
+
+  entities.Clear();
+  theGame.GetEntitiesByTag('Campfire', entities);
+  if (CROWEND_hasEntityNearby(entities)) {
+    return true;
+  }
+
+  return false;
+}
+
+function CROWEND_hasEntityNearby(entities: array<CEntity>): bool {
+  var i: int;
+
+  for (i = 0; i < entities.Size(); i += 1) {
+    if (entities[i] && VecDistance(entities[i].GetWorldPosition(), thePlayer.GetWorldPosition()) <= CROWEND_getMeditationBonusSearchRadius()) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 /// The time to live in seconds of the fact added for every hour meditated,

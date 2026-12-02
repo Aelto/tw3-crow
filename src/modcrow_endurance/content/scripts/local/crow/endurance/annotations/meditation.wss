@@ -12,6 +12,7 @@ function MeditationRestoring(simulatedTime: float) {
   var hit_limit: bool;
   var hours: int;
   var i: int;
+  var per_hour: float;
 
   wrappedMethod(simulatedTime);
 
@@ -21,6 +22,13 @@ function MeditationRestoring(simulatedTime: float) {
 
   game_seconds = ConvertRealTimeSecondsToGameSeconds(simulatedTime);
   hours = FloorF(game_seconds / 3600.f);
+
+  // the bonus applies to the whole meditation, the player does not move while
+  // meditating so the sheltered state is evaluated once.
+  per_hour = CROWEND_getMeditationEndurancePerHour();
+  if (CROWEND_isMeditationSpotSheltered()) {
+    per_hour += CROWEND_getMeditationBonusEndurancePerHour();
+  }
 
   for (i = 0; i < hours; i += 1) {
     // the endurance is already full for the hour: no fact is added for it and
@@ -41,10 +49,10 @@ function MeditationRestoring(simulatedTime: float) {
 
     ability_manager = this.GetAbilityManager();
     if (ability_manager) {
-      ability_manager.GainStat(BCS_Stamina, CROWEND_getMeditationEndurancePerHour());
+      ability_manager.GainStat(BCS_Stamina, per_hour);
     }
 
-    gained += CROWEND_getMeditationEndurancePerHour();
+    gained += per_hour;
     granted = true;
   }
 
