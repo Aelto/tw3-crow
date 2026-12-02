@@ -1,0 +1,32 @@
+/// Returns true when the item is an edible or a drink, the alcohols are
+/// excluded as they are handled by their own vanilla gameplay rules.
+function CROWEND_isFoodItem(itemId: SItemUniqueId, inv: CInventoryComponent): bool {
+  if (inv.ItemHasTag(itemId, 'Alcohol')) {
+    return false;
+  }
+
+  return inv.ItemHasTag(itemId, 'Edibles') || inv.ItemHasTag(itemId, 'Drinks');
+}
+
+/// Returns the amount of endurance restored by consuming the item: the base
+/// value (see `CROWEND_getFoodEnduranceMultiplier`) is multiplied by the
+/// quality level of the item and reduced while in combat (see
+/// `CROWEND_getFoodEnduranceCombatMultiplier`).
+///
+/// When `inCombat` is false the untouched gain is returned, it is the value
+/// displayed by the item tooltips.
+function CROWEND_getFoodEnduranceGain(
+  itemId: SItemUniqueId,
+  inv: CInventoryComponent,
+  inCombat: bool
+): float {
+  var gain: float;
+
+  gain = inv.GetItemQuality(itemId) * CROWEND_getFoodEnduranceMultiplier();
+
+  if (inCombat) {
+    gain *= CROWEND_getFoodEnduranceCombatMultiplier();
+  }
+
+  return gain;
+}

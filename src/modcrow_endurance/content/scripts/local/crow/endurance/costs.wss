@@ -49,3 +49,16 @@ function CROWEND_getDodgeCost(): float {
 function CROWEND_getSignCost(): float {
   return 150;
 }
+
+/// The base amount of endurance restored by consuming food, it is multiplied
+/// by the quality level of the consumed item.
+function CROWEND_getFoodEnduranceMultiplier(): float {
+  return 5;
+}
+
+/// The multiplier applied to the endurance restored by consuming food while
+/// in combat: it controls the reduction (or the increase if it were above 1)
+/// of the endurance gain.
+function CROWEND_getFoodEnduranceCombatMultiplier(): float {
+  return 0.5;
+}

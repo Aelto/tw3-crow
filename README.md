@@ -45,7 +45,7 @@ It redefines what health points and stamina mean: the health points are the easy
 
 When the health points are depleted (they reach 50 HP by default) the endurance (which is the vanilla stamina under the hood) takes over: the same actions now consume the endurance, the amount of endurance lost being calculated from the percentage of health points that would otherwise be lost, a hit removing 15% of the health points removes 15% of the endurance times the multiplier. The player keeps fighting as long as endurance remains, once both the health points and the endurance are gone the vanilla rules apply. The depleted level is kept above 0 HP so none of the vanilla death checks can ever validate by mistake.
 
-There is no way to restore the endurance yet: the automatic stamina regeneration is disabled by the module and how the endurance will be restored is still being figured out, a later version of the module will define it.
+There is no way to restore the endurance automatically: the vanilla stamina regeneration is disabled by the module. Consuming food restores it instead, the amount scaling with the quality level of the consumed item and being reduced while in combat, the item tooltips display the amount of endurance the food restores.
 
 # Installing
  - Go to the [latest release](./tw3-crow/latest) and download the archive

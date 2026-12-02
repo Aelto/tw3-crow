@@ -69,6 +69,10 @@ Every cost of the module is defined as a function returning a float value in
 - `CROWEND_getHeavyAttackCost` - the health points cost of a heavy attack
 - `CROWEND_getDodgeCost` - the health points cost of a dodge or a roll
 - `CROWEND_getSignCost` - the health points cost of casting a sign
+- `CROWEND_getFoodEnduranceMultiplier` - the base amount of endurance
+  restored by consuming food, multiplied by the quality level of the item
+- `CROWEND_getFoodEnduranceCombatMultiplier` - the multiplier applied to the
+  endurance gain of food while in combat
 
 The actions outside of this list (sprinting, jumping, swimming, etc) keep
 their vanilla costs, and paying them costs health points while the health
@@ -76,6 +80,20 @@ points are not depleted.
 
 # Restoring the endurance
 
-There is no way to restore the endurance yet: the automatic stamina
+The endurance cannot be regenerated automatically: the vanilla stamina
 regeneration is disabled by the module and how the endurance will be restored
-is still being figured out. A later version of the module will define it.
+outside of food is still being figured out.
+
+Consuming food (edibles and drinks) is the first way to restore it: the base
+endurance value is multiplied by the quality level of the consumed item and
+reduced while in combat. The item tooltips display the amount of endurance
+the food restores with an `Endurance +<amount>` line.
+
+The values are functions returning a float value in `costs.wss`:
+
+- `CROWEND_getFoodEnduranceMultiplier` - the base amount of endurance
+  restored by consuming food, multiplied by the quality level of the item
+  (5 by default)
+- `CROWEND_getFoodEnduranceCombatMultiplier` - the multiplier applied to the
+  endurance gain while in combat, it controls the reduction (or the increase
+  if it were above 1) of the gain (0.5 by default)
