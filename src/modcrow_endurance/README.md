@@ -46,6 +46,9 @@ float value in `regeneration.wss`:
   second while in combat (15 by default)
 - `CROWEND_getOutOfCombatRegenerationMultiplier` - the multiplier
   applied to the regeneration while outside of combat (2 by default)
+- `CROWEND_getStaminaRegenerationMultiplier` - the multiplier applied
+  to the vanilla stamina regeneration (0 by default, see the endurance
+  section below)
 
 The vanilla regeneration values are replaced by the ones of the module, the
 healing effects (food, potions, etc) still stack on top.
@@ -81,8 +84,10 @@ points are not depleted.
 # Restoring the endurance
 
 The endurance cannot be regenerated automatically: the vanilla stamina
-regeneration is disabled by the module and how the endurance will be restored
-outside of food is still being figured out.
+regeneration is multiplied down to 0 by the module
+(`CROWEND_getStaminaRegenerationMultiplier`, enforced for every stamina
+regeneration effect including while guarding) and how the endurance will be
+restored outside of food is still being figured out.
 
 Consuming food (edibles and drinks) is the first way to restore it: the base
 endurance value is multiplied by the quality level of the consumed item and

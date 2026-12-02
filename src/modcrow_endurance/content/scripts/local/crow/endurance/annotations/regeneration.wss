@@ -34,3 +34,23 @@ function SetEffectValue() {
     effectValue.valueAdditive += accessibilityMulCurr;
   }
 }
+
+/// The vanilla stamina regeneration is multiplied down to 0, the endurance
+/// cannot be regenerated automatically and can only be increased by consuming
+/// food (see `CROWEND_getStaminaRegenerationMultiplier`).
+@wrapMethod(W3Effect_AutoStaminaRegen)
+function SetEffectValue() {
+  var multiplier: float;
+
+  wrappedMethod();
+
+  if (!isOnPlayer) {
+    return;
+  }
+
+  multiplier = CROWEND_getStaminaRegenerationMultiplier();
+
+  effectValue.valueAdditive *= multiplier;
+  effectValue.valueMultiplicative *= multiplier;
+  effectValue.valueBase *= multiplier;
+}

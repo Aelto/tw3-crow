@@ -1,7 +1,11 @@
+// Safety net on top of the stamina regeneration being multiplied down to 0
+// (see annotations/regeneration.wss): vanilla bypasses `SetEffectValue` while
+// guarding (it reads the `staminaRegenGuarded` attribute directly) and the
+// other stamina regeneration effects read their ability attributes directly,
+// they all funnel through here. The endurance can only be increased by
+// consuming food.
 @wrapMethod(W3EffectManager)
 function CacheStatUpdate(stat: EBaseCharacterStats, value: float) {
-  // the endurance does not regenerate automatically, how it is restored will
-  // be defined in a later version of the module.
   if (stat == BCS_Stamina && this.ownerIsWitcher) {
     return;
   }
