@@ -86,8 +86,9 @@ points are not depleted.
 The endurance cannot be regenerated automatically: the vanilla stamina
 regeneration is multiplied down to 0 by the module
 (`CROWEND_getStaminaRegenerationMultiplier`, enforced for every stamina
-regeneration effect including while guarding) and how the endurance will be
-restored outside of food is still being figured out.
+regeneration effect including while guarding) and the stamina gain triggered
+by the runeword 10 is blocked, how the endurance will be restored outside of
+food is still being figured out.
 
 Consuming food (edibles and drinks) is the first way to restore it: the base
 endurance value is multiplied by the quality level of the consumed item and

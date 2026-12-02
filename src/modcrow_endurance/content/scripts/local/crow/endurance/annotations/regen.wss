@@ -12,3 +12,14 @@ function CacheStatUpdate(stat: EBaseCharacterStats, value: float) {
 
   wrappedMethod(stat, value);
 }
+
+// The runeword 10 triggers a stamina gain that bypasses the regeneration
+// effects entirely, the endurance can only be increased by consuming food.
+@wrapMethod(W3PlayerWitcher)
+function Runeword10Triggerred() {
+  if (this == thePlayer) {
+    return;
+  }
+
+  wrappedMethod();
+}
