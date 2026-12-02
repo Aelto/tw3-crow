@@ -54,11 +54,12 @@ function DrainStamina(
     this.DrainVitality(cost * CROWEND_getHealthCostMultiplier());
   }
   else {
-    // the health points are depleted: the actions consume the endurance at a
-    // much lesser amount instead.
+    // the health points are depleted: the actions consume the endurance
+    // instead, the amount lost is derived from the percentage of health
+    // points the action would otherwise have cost.
     ability_manager.DrainStamina(
       ESAT_FixedValue,
-      cost * CROWEND_getEnduranceCostMultiplier(),
+      CROWEND_getEnduranceCost(cost),
       0
     );
   }

@@ -24,10 +24,12 @@ As long as health points remain the endurance is left untouched.
 
 When the health points are depleted (they reach 50 HP by default, see
 `CROWEND_getHealthDepletedLevel`) the endurance (which is the vanilla
-stamina under the hood) takes over: the same actions now consume the endurance,
-but at a much lesser amount. The player keeps fighting as long as endurance
-remains, once both the health points and the endurance are gone the vanilla
-rules apply.
+stamina under the hood) takes over: the same actions now consume the
+endurance, the amount of endurance lost being calculated from the percentage
+of health points that would otherwise be lost, a hit removing 15% of the
+health points removes 15% of the endurance times the multiplier. The player
+keeps fighting as long as endurance remains, once both the health points and
+the endurance are gone the vanilla rules apply.
 
 The depleted level is kept above 0 HP so none of the vanilla death checks can
 ever validate by mistake.
@@ -58,8 +60,11 @@ Every cost of the module is defined as a function returning a float value in
 - `CROWEND_getHealthDepletedLevel` - the health points level under
   which the health points are considered depleted (50 HP by default)
 - `CROWEND_getEnduranceCostMultiplier` - the global multiplier applied
-  to the health points cost when the health points are depleted and the
+  to the endurance cost when the health points are depleted and the
   endurance is consumed instead
+- `CROWEND_getEnduranceCost` - converts a health points cost into an
+  endurance cost, the amount lost being derived from the percentage of
+  health points that would otherwise be lost
 - `CROWEND_getFastAttackCost` - the health points cost of a fast attack
 - `CROWEND_getHeavyAttackCost` - the health points cost of a heavy attack
 - `CROWEND_getDodgeCost` - the health points cost of a dodge or a roll

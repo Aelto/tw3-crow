@@ -13,10 +13,21 @@ function CROWEND_getHealthCostMultiplier(): float {
 
 /// When the health points are depleted the endurance (stamina under the hood)
 /// is consumed instead, this global multiplier defines how much of the health
-/// points cost it takes. A much lesser amount as the endurance cannot be
-/// regenerated automatically and is far harder to restore than health.
+/// points cost it takes.
 function CROWEND_getEnduranceCostMultiplier(): float {
-  return 0.1;
+  return 1;
+}
+
+/// Converts a health points cost into an endurance cost: the amount of
+/// endurance lost is calculated from the percentage of health points that
+/// would otherwise be lost, a damage source removing 15% of the health points
+/// removes 15% of the endurance times the multiplier.
+function CROWEND_getEnduranceCost(healthCost: float): float {
+  var cost: float;
+
+  cost = healthCost / thePlayer.GetStatMax(BCS_Vitality);
+
+  return cost * thePlayer.GetStatMax(BCS_Stamina) * CROWEND_getEnduranceCostMultiplier();
 }
 
 /// The health points cost of starting a fast attack
