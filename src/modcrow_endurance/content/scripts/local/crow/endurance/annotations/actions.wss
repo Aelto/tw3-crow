@@ -1,11 +1,11 @@
 @wrapMethod(CActor)
 function DrainStamina(
   action: EStaminaActionType,
-  optional fixedCost: float,
-  optional fixedDelay: float,
-  optional abilityName: name,
+  optional fixed_cost: float,
+  optional fixed_delay: float,
+  optional ability_name: name,
   optional dt: float,
-  optional costMult: float
+  optional cost_mult: float
 ) {
   var ability_manager: W3AbilityManager;
   var cost: float;
@@ -13,34 +13,34 @@ function DrainStamina(
   var player: CR4Player;
 
   if (this != thePlayer) {
-    wrappedMethod(action, fixedCost, fixedDelay, abilityName, dt, costMult);
+    wrappedMethod(action, fixed_cost, fixed_delay, ability_name, dt, cost_mult);
     return;
   }
 
   player = this as CR4Player;
   if (player && player.IsCiri()) {
-    wrappedMethod(action, fixedCost, fixedDelay, abilityName, dt, costMult);
+    wrappedMethod(action, fixed_cost, fixed_delay, ability_name, dt, cost_mult);
     return;
   }
 
   ability_manager = this.GetAbilityManager();
   if (!ability_manager || !ability_manager.IsInitialized() || !this.IsAlive()) {
-    wrappedMethod(action, fixedCost, fixedDelay, abilityName, dt, costMult);
+    wrappedMethod(action, fixed_cost, fixed_delay, ability_name, dt, cost_mult);
     return;
   }
 
-  cost = CROWEND_getActionCost(action, dt, abilityName);
+  cost = CROWEND_getActionCost(action, dt, ability_name);
 
   if (cost < 0) {
     ability_manager.GetStaminaActionCost(
       action,
       cost,
       delay,
-      fixedCost,
-      fixedDelay,
-      abilityName,
+      fixed_cost,
+      fixed_delay,
+      ability_name,
       dt,
-      costMult
+      cost_mult
     );
   }
 
@@ -59,7 +59,7 @@ function DrainStamina(
     // points the action would otherwise have cost.
     ability_manager.DrainStamina(
       ESAT_FixedValue,
-      CROWEND_getEnduranceCost(cost),
+      CROWEND_healthToEnduranceCost(cost),
       0
     );
   }

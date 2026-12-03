@@ -4,7 +4,7 @@
 // it is reached the meditation stops granting endurance until the older hours
 // expire.
 @wrapMethod(W3PlayerWitcher)
-function MeditationRestoring(simulatedTime: float) {
+function MeditationRestoring(simulated_time: float) {
   var ability_manager: W3AbilityManager;
   var gained: float;
   var game_seconds: float;
@@ -14,13 +14,13 @@ function MeditationRestoring(simulatedTime: float) {
   var i: int;
   var per_hour: float;
 
-  wrappedMethod(simulatedTime);
+  wrappedMethod(simulated_time);
 
   if (this != thePlayer) {
     return;
   }
 
-  game_seconds = ConvertRealTimeSecondsToGameSeconds(simulatedTime);
+  game_seconds = ConvertRealTimeSecondsToGameSeconds(simulated_time);
   hours = FloorF(game_seconds / 3600.f);
 
   // the bonus applies to the whole meditation, the player does not move while

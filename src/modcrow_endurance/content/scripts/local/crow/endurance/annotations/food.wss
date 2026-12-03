@@ -1,18 +1,18 @@
 @wrapMethod(CR4Player)
-function ConsumeItem(itemId: SItemUniqueId): bool {
+function ConsumeItem(item_id: SItemUniqueId): bool {
   var ability_manager: W3AbilityManager;
   var gain: float;
   var result: bool;
 
-  if (this != thePlayer || !this.inv.IsIdValid(itemId) || !CROWEND_isFoodItem(itemId, this.inv)) {
-    return wrappedMethod(itemId);
+  if (this != thePlayer || !this.inv.IsIdValid(item_id) || !CROWEND_isFoodItem(item_id, this.inv)) {
+    return wrappedMethod(item_id);
   }
 
   // the gain is computed before the vanilla consumption, the item is removed
   // from the inventory by it and its quality would not be readable anymore.
-  gain = CROWEND_getFoodEnduranceGain(itemId, this.inv, this.IsInCombat());
+  gain = CROWEND_getFoodEnduranceGain(item_id, this.inv, this.IsInCombat());
 
-  result = wrappedMethod(itemId);
+  result = wrappedMethod(item_id);
 
   if (result && gain > 0) {
     ability_manager = this.GetAbilityManager();
@@ -28,36 +28,36 @@ function ConsumeItem(itemId: SItemUniqueId): bool {
 @wrapMethod(W3TooltipComponent)
 function GetBaseItemData(
   item: SItemUniqueId,
-  itemInvComponent: CInventoryComponent,
-  optional isShopItem: bool,
-  optional compareWithItem: SItemUniqueId,
-  optional compareItemInv: CInventoryComponent
+  item_inv_component: CInventoryComponent,
+  optional is_shop_item: bool,
+  optional compare_with_item: SItemUniqueId,
+  optional compare_item_inv: CInventoryComponent
 ): CScriptedFlashObject {
-  var tooltipData: CScriptedFlashObject;
+  var tooltip_data: CScriptedFlashObject;
   var description: string;
   var gain: float;
 
-  tooltipData = wrappedMethod(item, itemInvComponent, isShopItem, compareWithItem, compareItemInv);
+  tooltip_data = wrappedMethod(item, item_inv_component, is_shop_item, compare_with_item, compare_item_inv);
 
-  if (!tooltipData || !itemInvComponent.IsIdValid(item)) {
-    return tooltipData;
+  if (!tooltip_data || !item_inv_component.IsIdValid(item)) {
+    return tooltip_data;
   }
 
-  if (!CROWEND_isFoodItem(item, itemInvComponent)) {
-    return tooltipData;
+  if (!CROWEND_isFoodItem(item, item_inv_component)) {
+    return tooltip_data;
   }
 
   // the tooltip displays the untouched gain, the combat reduction applies
   // when the food is consumed.
-  gain = CROWEND_getFoodEnduranceGain(item, itemInvComponent, false);
+  gain = CROWEND_getFoodEnduranceGain(item, item_inv_component, false);
 
   if (gain <= 0) {
-    return tooltipData;
+    return tooltip_data;
   }
 
-  description = tooltipData.GetMemberFlashString("Description");
+  description = tooltip_data.GetMemberFlashString("Description");
   description += "<br/>Endurance +" + NoTrailZeros(RoundMath(gain));
-  tooltipData.SetMemberFlashString("Description", description);
+  tooltip_data.SetMemberFlashString("Description", description);
 
-  return tooltipData;
+  return tooltip_data;
 }

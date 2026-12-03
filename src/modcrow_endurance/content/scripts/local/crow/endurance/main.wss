@@ -13,7 +13,7 @@ function CROWEND_isHealthDepleted(): bool {
 function CROWEND_getActionCost(
   action: EStaminaActionType,
   dt: float,
-  abilityName: name
+  ability_name: name
 ): float {
   var cost: float;
 
@@ -28,7 +28,7 @@ function CROWEND_getActionCost(
   }
   else if (action == ESAT_Ability) {
     // whirl & rend are heavy attacks, every other ability is a sign
-    if (abilityName == 'sword_s1' || abilityName == 'sword_s2') {
+    if (ability_name == 'sword_s1' || ability_name == 'sword_s2') {
       cost = CROWEND_getHeavyAttackCost();
     }
     else {

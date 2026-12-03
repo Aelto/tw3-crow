@@ -65,7 +65,7 @@ Every cost of the module is defined as a function returning a float value in
 - `CROWEND_getEnduranceCostMultiplier` - the global multiplier applied
   to the endurance cost when the health points are depleted and the
   endurance is consumed instead
-- `CROWEND_getEnduranceCost` - converts a health points cost into an
+- `CROWEND_healthToEnduranceCost` - converts a health points cost into an
   endurance cost, the amount lost being derived from the percentage of
   health points that would otherwise be lost
 - `CROWEND_getFastAttackCost` - the health points cost of a fast attack

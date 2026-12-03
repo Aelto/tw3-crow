@@ -32,7 +32,7 @@ function DrainVitality(amount: float) {
   // would otherwise have removed.
   if (CROWEND_isHealthDepleted()) {
     if (this.GetStat(BCS_Stamina) > 0) {
-      ability_manager.DrainStamina(ESAT_FixedValue, CROWEND_getEnduranceCost(amount), 0);
+      ability_manager.DrainStamina(ESAT_FixedValue, CROWEND_healthToEnduranceCost(amount), 0);
     }
     else {
       wrappedMethod(amount);
@@ -51,7 +51,7 @@ function DrainVitality(amount: float) {
     // the vanilla drain is bypassed so the auto vitality regen effect has to
     // be restarted for the passive regeneration to keep ticking.
     this.StartVitalityRegen();
-    ability_manager.DrainStamina(ESAT_FixedValue, CROWEND_getEnduranceCost(excess), 0);
+    ability_manager.DrainStamina(ESAT_FixedValue, CROWEND_healthToEnduranceCost(excess), 0);
 
     return;
   }

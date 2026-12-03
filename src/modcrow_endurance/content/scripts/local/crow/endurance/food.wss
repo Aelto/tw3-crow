@@ -1,11 +1,11 @@
 /// Returns true when the item is an edible or a drink, the alcohols are
 /// excluded as they are handled by their own vanilla gameplay rules.
-function CROWEND_isFoodItem(itemId: SItemUniqueId, inv: CInventoryComponent): bool {
-  if (inv.ItemHasTag(itemId, 'Alcohol')) {
+function CROWEND_isFoodItem(item_id: SItemUniqueId, inv: CInventoryComponent): bool {
+  if (inv.ItemHasTag(item_id, 'Alcohol')) {
     return false;
   }
 
-  return inv.ItemHasTag(itemId, 'Edibles') || inv.ItemHasTag(itemId, 'Drinks');
+  return inv.ItemHasTag(item_id, 'Edibles') || inv.ItemHasTag(item_id, 'Drinks');
 }
 
 /// Returns the amount of endurance restored by consuming the item: the base
@@ -13,18 +13,18 @@ function CROWEND_isFoodItem(itemId: SItemUniqueId, inv: CInventoryComponent): bo
 /// quality level of the item and reduced while in combat (see
 /// `CROWEND_getFoodEnduranceCombatMultiplier`).
 ///
-/// When `inCombat` is false the untouched gain is returned, it is the value
+/// When `in_combat` is false the untouched gain is returned, it is the value
 /// displayed by the item tooltips.
 function CROWEND_getFoodEnduranceGain(
-  itemId: SItemUniqueId,
+  item_id: SItemUniqueId,
   inv: CInventoryComponent,
-  inCombat: bool
+  in_combat: bool
 ): float {
   var gain: float;
 
-  gain = inv.GetItemQuality(itemId) * CROWEND_getFoodEnduranceMultiplier();
+  gain = inv.GetItemQuality(item_id) * CROWEND_getFoodEnduranceMultiplier();
 
-  if (inCombat) {
+  if (in_combat) {
     gain *= CROWEND_getFoodEnduranceCombatMultiplier();
   }
 

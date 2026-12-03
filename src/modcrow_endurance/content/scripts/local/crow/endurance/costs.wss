@@ -22,10 +22,10 @@ function CROWEND_getEnduranceCostMultiplier(): float {
 /// endurance lost is calculated from the percentage of health points that
 /// would otherwise be lost, a damage source removing 15% of the health points
 /// removes 15% of the endurance times the multiplier.
-function CROWEND_getEnduranceCost(healthCost: float): float {
+function CROWEND_healthToEnduranceCost(health_cost: float): float {
   var cost: float;
 
-  cost = healthCost / thePlayer.GetStatMax(BCS_Vitality);
+  cost = health_cost / thePlayer.GetStatMax(BCS_Vitality);
 
   return cost * thePlayer.GetStatMax(BCS_Stamina) * CROWEND_getEnduranceCostMultiplier();
 }
