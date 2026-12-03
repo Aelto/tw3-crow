@@ -4,57 +4,57 @@ function DrainVitality(amount: float) {
   var player: CR4Player;
   var vitality: float;
   var excess: float;
+  var vanilla_drain: bool;
 
-  if (this != thePlayer) {
-    wrappedMethod(amount);
-    return;
-  }
+  vanilla_drain = this != thePlayer;
 
-  player = this as CR4Player;
+  if (!vanilla_drain) {
+    player = this as CR4Player;
 
-  // ciri has her own gameplay rules, the module does not apply to her
-  if (player && player.IsCiri()) {
-    wrappedMethod(amount);
-    return;
-  }
-
-  ability_manager = this.GetAbilityManager();
-
-  if (!ability_manager || !ability_manager.IsInitialized() || !this.IsAlive()) {
-    wrappedMethod(amount);
-    return;
-  }
-
-  vitality = this.GetStat(BCS_Vitality);
-
-  // the health points are depleted: the damage is dealt to the endurance
-  // instead, its amount derived from the percentage of health points the hit
-  // would otherwise have removed.
-  if (CROWEND_isHealthDepleted()) {
-    if (this.GetStat(BCS_Stamina) > 0) {
-      ability_manager.DrainStamina(ESAT_FixedValue, CROWEND_healthToEnduranceCost(amount), 0);
+    // ciri has her own gameplay rules, the module does not apply to her
+    if (player && player.IsCiri()) {
+      vanilla_drain = true;
     }
     else {
-      wrappedMethod(amount);
+      ability_manager = this.GetAbilityManager();
+      vanilla_drain = !ability_manager || !ability_manager.IsInitialized() || !this.IsAlive();
     }
-
-    return;
   }
 
-  // the hit empties the health points down to the depleted level: they are
-  // clamped there instead of triggering the vanilla death, the excess is
-  // dealt to the endurance.
-  if (amount >= vitality - CROWEND_getHealthDepletedLevel() && this.GetStat(BCS_Stamina) > 0) {
-    excess = amount - (vitality - CROWEND_getHealthDepletedLevel());
+  if (!vanilla_drain) {
+    vitality = this.GetStat(BCS_Vitality);
 
-    ability_manager.ForceSetStat(BCS_Vitality, CROWEND_getHealthDepletedLevel());
-    // the vanilla drain is bypassed so the auto vitality regen effect has to
-    // be restarted for the passive regeneration to keep ticking.
-    this.StartVitalityRegen();
-    ability_manager.DrainStamina(ESAT_FixedValue, CROWEND_healthToEnduranceCost(excess), 0);
+    // the health points are depleted: the damage is dealt to the endurance
+    // instead, its amount derived from the percentage of health points the
+    // hit would otherwise have removed. With the endurance empty too the
+    // vanilla drain goes through, it is the only way left for the player to
+    // die.
+    if (CROWEND_isHealthDepleted()) {
+      if (this.GetStat(BCS_Stamina) > 0) {
+        ability_manager.DrainStamina(ESAT_FixedValue, CROWEND_healthToEnduranceCost(amount), 0);
+      }
+      else {
+        vanilla_drain = true;
+      }
+    }
+    // the hit empties the health points down to the depleted level: they are
+    // clamped there instead of triggering the vanilla death, the excess is
+    // dealt to the endurance.
+    else if (amount >= vitality - CROWEND_getHealthDepletedLevel() && this.GetStat(BCS_Stamina) > 0) {
+      excess = amount - (vitality - CROWEND_getHealthDepletedLevel());
 
-    return;
+      ability_manager.ForceSetStat(BCS_Vitality, CROWEND_getHealthDepletedLevel());
+      // the vanilla drain is bypassed so the auto vitality regen effect has
+      // to be restarted for the passive regeneration to keep ticking.
+      this.StartVitalityRegen();
+      ability_manager.DrainStamina(ESAT_FixedValue, CROWEND_healthToEnduranceCost(excess), 0);
+    }
+    else {
+      vanilla_drain = true;
+    }
   }
 
-  wrappedMethod(amount);
+  if (vanilla_drain) {
+    wrappedMethod(amount);
+  }
 }

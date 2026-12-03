@@ -11,56 +11,59 @@ function DrainStamina(
   var cost: float;
   var delay: float;
   var player: CR4Player;
+  var apply_module: bool;
 
-  if (this != thePlayer) {
-    wrappedMethod(action, fixed_cost, fixed_delay, ability_name, dt, cost_mult);
+  apply_module = this == thePlayer;
+
+  if (apply_module) {
+    player = this as CR4Player;
+
+    // ciri has her own gameplay rules, the module does not apply to her
+    if (player && player.IsCiri()) {
+      apply_module = false;
+    }
+    else {
+      ability_manager = this.GetAbilityManager();
+      apply_module = ability_manager && ability_manager.IsInitialized() && this.IsAlive();
+    }
+  }
+
+  if (apply_module) {
+    cost = CROWEND_getActionCost(action, dt, ability_name);
+
+    if (cost < 0) {
+      ability_manager.GetStaminaActionCost(
+        action,
+        cost,
+        delay,
+        fixed_cost,
+        fixed_delay,
+        ability_name,
+        dt,
+        cost_mult
+      );
+    }
+
+    if (cost > 0) {
+      if (!CROWEND_isHealthDepleted()) {
+        // while the health points are not depleted the actions consume health
+        // points, the endurance is left untouched.
+        this.DrainVitality(cost * CROWEND_getHealthCostMultiplier());
+      }
+      else {
+        // the health points are depleted: the actions consume the endurance
+        // instead, the amount lost is derived from the percentage of health
+        // points the action would otherwise have cost.
+        ability_manager.DrainStamina(
+          ESAT_FixedValue,
+          CROWEND_healthToEnduranceCost(cost),
+          0
+        );
+      }
+    }
+
     return;
   }
 
-  player = this as CR4Player;
-  if (player && player.IsCiri()) {
-    wrappedMethod(action, fixed_cost, fixed_delay, ability_name, dt, cost_mult);
-    return;
-  }
-
-  ability_manager = this.GetAbilityManager();
-  if (!ability_manager || !ability_manager.IsInitialized() || !this.IsAlive()) {
-    wrappedMethod(action, fixed_cost, fixed_delay, ability_name, dt, cost_mult);
-    return;
-  }
-
-  cost = CROWEND_getActionCost(action, dt, ability_name);
-
-  if (cost < 0) {
-    ability_manager.GetStaminaActionCost(
-      action,
-      cost,
-      delay,
-      fixed_cost,
-      fixed_delay,
-      ability_name,
-      dt,
-      cost_mult
-    );
-  }
-
-  if (cost <= 0) {
-    return;
-  }
-
-  if (!CROWEND_isHealthDepleted()) {
-    // while the health points are not depleted the actions consume health
-    // points, the endurance is left untouched.
-    this.DrainVitality(cost * CROWEND_getHealthCostMultiplier());
-  }
-  else {
-    // the health points are depleted: the actions consume the endurance
-    // instead, the amount lost is derived from the percentage of health
-    // points the action would otherwise have cost.
-    ability_manager.DrainStamina(
-      ESAT_FixedValue,
-      CROWEND_healthToEnduranceCost(cost),
-      0
-    );
-  }
+  wrappedMethod(action, fixed_cost, fixed_delay, ability_name, dt, cost_mult);
 }

@@ -3,18 +3,20 @@ function ConsumeItem(item_id: SItemUniqueId): bool {
   var ability_manager: W3AbilityManager;
   var gain: float;
   var result: bool;
+  var is_food: bool;
 
-  if (this != thePlayer || !this.inv.IsIdValid(item_id) || !CROWEND_isFoodItem(item_id, this.inv)) {
-    return wrappedMethod(item_id);
+  is_food = this == thePlayer && this.inv.IsIdValid(item_id) && CROWEND_isFoodItem(item_id, this.inv);
+
+  if (is_food) {
+    // the gain is computed before the vanilla consumption, the item is
+    // removed from the inventory by it and its quality would not be readable
+    // anymore.
+    gain = CROWEND_getFoodEnduranceGain(item_id, this.inv, this.IsInCombat());
   }
-
-  // the gain is computed before the vanilla consumption, the item is removed
-  // from the inventory by it and its quality would not be readable anymore.
-  gain = CROWEND_getFoodEnduranceGain(item_id, this.inv, this.IsInCombat());
 
   result = wrappedMethod(item_id);
 
-  if (result && gain > 0) {
+  if (is_food && result && gain > 0) {
     ability_manager = this.GetAbilityManager();
 
     if (ability_manager) {
