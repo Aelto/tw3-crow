@@ -16,4 +16,110 @@ class CROWENDEnduranceManager extends IScriptable {
   public function onSpawned(spawned_player: CR4Player) {
     player = spawned_player;
   }
+
+  /// Vitality is being drained from the player (damage, falling, every other
+  /// vanilla health consumer). The module reactions are applied here and true
+  /// is returned when the vanilla drain has to be skipped, false when it
+  /// still has to run (regular damage keeps draining the health points, only
+  /// the endurance surcharge is added on top).
+  public function onVitalityDrain(amount: float): bool {
+    var ability_manager: W3AbilityManager;
+    var vitality: float;
+    var excess: float;
+
+    if (!canUseModule()) {
+      return false;
+    }
+
+    ability_manager = player.GetAbilityManager();
+    vitality = player.GetStat(BCS_Vitality);
+
+    // the health points are depleted: the damage is dealt to the endurance
+    // instead, its amount derived from the percentage of health points the
+    // hit would otherwise have removed. With the endurance empty too the
+    // vanilla drain goes through, it is the only way left for the player to
+    // die.
+    if (isHealthDepleted()) {
+      if (player.GetStat(BCS_Stamina) > 0) {
+        ability_manager.DrainStamina(ESAT_FixedValue, healthToEnduranceCost(amount), 0);
+        return true;
+      }
+
+      return false;
+    }
+
+    // the hit empties the health points down to the depleted level: they are
+    // clamped there instead of triggering the vanilla death, the excess is
+    // dealt to the endurance.
+    if (amount >= vitality - CROWEND_getHealthDepletedLevel() && player.GetStat(BCS_Stamina) > 0) {
+      excess = amount - (vitality - CROWEND_getHealthDepletedLevel());
+
+      ability_manager.ForceSetStat(BCS_Vitality, CROWEND_getHealthDepletedLevel());
+      // the vanilla drain is bypassed so the auto vitality regen effect has
+      // to be restarted for the passive regeneration to keep ticking.
+      player.StartVitalityRegen();
+      ability_manager.DrainStamina(ESAT_FixedValue, healthToEnduranceCost(excess), 0);
+
+      // the health points actually removed down to the depleted level were
+      // consumed while the health points were not depleted yet: they pay the
+      // endurance surcharge too.
+      ability_manager.DrainStamina(ESAT_FixedValue, healthToEnduranceSurcharge(vitality - CROWEND_getHealthDepletedLevel()), 0);
+
+      return true;
+    }
+
+    // regular damage: the health points are consumed while they are not
+    // depleted yet, a fraction of the percentage lost is also taken from the
+    // endurance.
+    if (amount > 0) {
+      ability_manager.DrainStamina(ESAT_FixedValue, healthToEnduranceSurcharge(amount), 0);
+    }
+
+    return false;
+  }
+
+  /// True when the module may rewrite the drains of the player: ciri has her
+  /// own gameplay rules, a missing or uninitialized ability manager cannot
+  /// apply the module costs and dead players have nothing left to drain.
+  private function canUseModule(): bool {
+    var ability_manager: W3AbilityManager;
+
+    if (!player || player.IsCiri()) {
+      return false;
+    }
+
+    ability_manager = player.GetAbilityManager();
+
+    return ability_manager && ability_manager.IsInitialized() && player.IsAlive();
+  }
+
+  /// True when the health points are at depleted levels, from that point on
+  /// the endurance (stamina under the hood) is consumed instead.
+  private function isHealthDepleted(): bool {
+    return player.GetStat(BCS_Vitality) <= CROWEND_getHealthDepletedLevel();
+  }
+
+  /// Converts a health points cost into an endurance cost: the amount of
+  /// endurance lost is calculated from the percentage of health points that
+  /// would otherwise be lost, a damage source removing 15% of the health
+  /// points removes 15% of the endurance times the multiplier.
+  private function healthToEnduranceCost(health_cost: float): float {
+    var cost: float;
+
+    cost = health_cost / player.GetStatMax(BCS_Vitality);
+
+    return cost * player.GetStatMax(BCS_Stamina) * CROWEND_getEnduranceCostMultiplier();
+  }
+
+  /// Converts a health points cost into the endurance surcharge paid for its
+  /// consumption while the health points are not depleted, the percentage of
+  /// health points lost being applied to the maximum endurance through the
+  /// surcharge multiplier (see `CROWEND_getEnduranceSurchargeMultiplier`).
+  private function healthToEnduranceSurcharge(health_cost: float): float {
+    var cost: float;
+
+    cost = health_cost / player.GetStatMax(BCS_Vitality);
+
+    return cost * player.GetStatMax(BCS_Stamina) * CROWEND_getEnduranceSurchargeMultiplier();
+  }
 }
