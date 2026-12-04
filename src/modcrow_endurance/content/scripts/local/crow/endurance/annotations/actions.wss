@@ -8,13 +8,11 @@ function DrainStamina(
   optional cost_mult: float
 ) {
   var handled: bool;
-  var player: CR4Player;
 
   handled = false;
 
   if (this == thePlayer) {
-    player = this as CR4Player;
-    handled = player.crow_endurance.onStaminaDrain(action, fixed_cost, fixed_delay, ability_name, dt, cost_mult);
+    handled = thePlayer.crow_endurance.onStaminaDrain(action, fixed_cost, fixed_delay, ability_name, dt, cost_mult);
   }
 
   if (!handled) {

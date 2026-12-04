@@ -4,7 +4,6 @@
 /// outside of combat. The amounts come from the manager events.
 @wrapMethod(W3Effect_AutoVitalityRegen)
 function SetEffectValue() {
-  var player: CR4Player;
   var regen: float;
 
   wrappedMethod();
@@ -13,16 +12,10 @@ function SetEffectValue() {
     return;
   }
 
-  player = cachedPlayer;
-
-  if (!player) {
-    return;
-  }
-
   // the effectValue components translate to `valueAdditive
   // + valueMultiplicative * max vitality` health points per second, setting
   // the additive to the module value makes the regen exact.
-  regen = player.crow_endurance.onVitalityRegenEffectValueSet(player.IsInCombat());
+  regen = thePlayer.crow_endurance.onVitalityRegenEffectValueSet(thePlayer.IsInCombat());
 
   effectValue.valueAdditive = regen;
   effectValue.valueMultiplicative = 0;
@@ -40,7 +33,6 @@ function SetEffectValue() {
 @wrapMethod(W3Effect_AutoStaminaRegen)
 function SetEffectValue() {
   var multiplier: float;
-  var player: CR4Player;
 
   wrappedMethod();
 
@@ -48,13 +40,7 @@ function SetEffectValue() {
     return;
   }
 
-  player = cachedPlayer;
-
-  if (!player) {
-    return;
-  }
-
-  multiplier = player.crow_endurance.onStaminaRegenEffectValueSet();
+  multiplier = thePlayer.crow_endurance.onStaminaRegenEffectValueSet();
 
   effectValue.valueAdditive *= multiplier;
   effectValue.valueMultiplicative *= multiplier;

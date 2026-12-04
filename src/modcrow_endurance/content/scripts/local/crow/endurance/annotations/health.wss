@@ -1,13 +1,11 @@
 @wrapMethod(CActor)
 function DrainVitality(amount: float) {
   var handled: bool;
-  var player: CR4Player;
 
   handled = false;
 
   if (this == thePlayer) {
-    player = this as CR4Player;
-    handled = player.crow_endurance.onVitalityDrain(amount);
+    handled = thePlayer.crow_endurance.onVitalityDrain(amount);
   }
 
   if (!handled) {
