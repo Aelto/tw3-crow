@@ -185,6 +185,66 @@ class CROWENDEnduranceManager extends IScriptable {
     return "<br/>Endurance +" + NoTrailZeros(RoundMath(gain));
   }
 
+  /// The meditation of the player finished: the endurance is restored by a
+  /// fixed amount per hour meditated, every hour adds a fact with a limited
+  /// time to live so the granted hours expire individually, the sum of the
+  /// facts still alive is limited and once it is reached the meditation stops
+  /// granting endurance until the older hours expire.
+  public function onMeditationFinished(simulated_time: float) {
+    var gained: float;
+    var game_seconds: float;
+    var granted: bool;
+    var hit_limit: bool;
+    var hours: int;
+    var i: int;
+    var per_hour: float;
+
+    game_seconds = ConvertRealTimeSecondsToGameSeconds(simulated_time);
+    hours = FloorF(game_seconds / 3600.f);
+
+    // the bonus applies to the whole meditation, the player does not move
+    // while meditating so the sheltered state is evaluated once.
+    per_hour = CROWEND_getMeditationEndurancePerHour();
+    if (isMeditationSpotSheltered()) {
+      per_hour += CROWEND_getMeditationBonusEndurancePerHour();
+    }
+
+    for (i = 0; i < hours; i += 1) {
+      // the endurance is already full for the hour: no fact is added for it
+      // and it grants nothing, the remaining hours cannot grant anything
+      // either.
+      if (player.GetStat(BCS_Stamina) >= player.GetStatMax(BCS_Stamina)) {
+        break;
+      }
+
+      // the sum of the facts added by the hours still alive reached the
+      // limit: the player meditated recently, no more endurance is granted
+      // until the older facts expire.
+      if (FactsQuerySum("crowend_meditation_hour") >= CROWEND_getMeditationFactsSumLimit()) {
+        hit_limit = true;
+        break;
+      }
+
+      FactsAdd("crowend_meditation_hour", 1, CROWEND_getMeditationFactTimeToLive());
+
+      grantEndurance(per_hour);
+
+      gained += per_hour;
+      granted = true;
+    }
+
+    if (hours <= 0) {
+      return;
+    }
+
+    if (granted) {
+      player.DisplayHudMessage("Endurance +" + NoTrailZeros(gained));
+    }
+    else if (hit_limit) {
+      player.DisplayHudMessage("You meditated recently, no endurance benefits were granted.");
+    }
+  }
+
   /// True when the module may rewrite the drains of the player: ciri has her
   /// own gameplay rules, a missing or uninitialized ability manager cannot
   /// apply the module costs and dead players have nothing left to drain.
@@ -314,5 +374,39 @@ class CROWENDEnduranceManager extends IScriptable {
     }
 
     return gain;
+  }
+
+  /// True when the player is sheltered: inside a house or a cave, or within
+  /// the search radius of a sign post, a merchant or a campfire. The spots
+  /// are found by class through a sphere query around the player, a single
+  /// result is enough to know the spot exists.
+  private function isMeditationSpotSheltered(): bool {
+    var entities: array<CGameplayEntity>;
+
+    // inside a house or a cave
+    if (player.IsInInterior()) {
+      return true;
+    }
+
+    // sign posts are fast travel entities
+    entities.Clear();
+    FindGameplayEntitiesInSphere(entities, player.GetWorldPosition(), CROWEND_getMeditationBonusSearchRadius(), 1, , , , 'W3FastTravelEntity');
+    if (entities.Size() > 0) {
+      return true;
+    }
+
+    entities.Clear();
+    FindGameplayEntitiesInSphere(entities, player.GetWorldPosition(), CROWEND_getMeditationBonusSearchRadius(), 1, , , , 'W3MerchantNPC');
+    if (entities.Size() > 0) {
+      return true;
+    }
+
+    entities.Clear();
+    FindGameplayEntitiesInSphere(entities, player.GetWorldPosition(), CROWEND_getMeditationBonusSearchRadius(), 1, , , , 'W3Campfire');
+    if (entities.Size() > 0) {
+      return true;
+    }
+
+    return false;
   }
 }

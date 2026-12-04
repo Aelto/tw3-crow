@@ -1,69 +1,8 @@
-// The meditation restores the endurance by a fixed amount per hour meditated:
-// every hour adds a fact with a limited time to live so the granted hours
-// expire individually, the sum of the facts still alive is limited and once
-// it is reached the meditation stops granting endurance until the older hours
-// expire.
 @wrapMethod(W3PlayerWitcher)
 function MeditationRestoring(simulated_time: float) {
-  var ability_manager: W3AbilityManager;
-  var gained: float;
-  var game_seconds: float;
-  var granted: bool;
-  var hit_limit: bool;
-  var hours: int;
-  var i: int;
-  var per_hour: float;
-
   wrappedMethod(simulated_time);
 
-  if (this != thePlayer) {
-    return;
-  }
-
-  game_seconds = ConvertRealTimeSecondsToGameSeconds(simulated_time);
-  hours = FloorF(game_seconds / 3600.f);
-
-  // the bonus applies to the whole meditation, the player does not move while
-  // meditating so the sheltered state is evaluated once.
-  per_hour = CROWEND_getMeditationEndurancePerHour();
-  if (CROWEND_isMeditationSpotSheltered()) {
-    per_hour += CROWEND_getMeditationBonusEndurancePerHour();
-  }
-
-  for (i = 0; i < hours; i += 1) {
-    // the endurance is already full for the hour: no fact is added for it and
-    // it grants nothing, the remaining hours cannot grant anything either.
-    if (this.GetStat(BCS_Stamina) >= this.GetStatMax(BCS_Stamina)) {
-      break;
-    }
-
-    // the sum of the facts added by the hours still alive reached the limit:
-    // the player meditated recently, no more endurance is granted until the
-    // older facts expire.
-    if (FactsQuerySum("crowend_meditation_hour") >= CROWEND_getMeditationFactsSumLimit()) {
-      hit_limit = true;
-      break;
-    }
-
-    FactsAdd("crowend_meditation_hour", 1, CROWEND_getMeditationFactTimeToLive());
-
-    ability_manager = this.GetAbilityManager();
-    if (ability_manager) {
-      ability_manager.GainStat(BCS_Stamina, per_hour);
-    }
-
-    gained += per_hour;
-    granted = true;
-  }
-
-  if (hours <= 0) {
-    return;
-  }
-
-  if (granted) {
-    this.DisplayHudMessage("Endurance +" + NoTrailZeros(gained));
-  }
-  else if (hit_limit) {
-    this.DisplayHudMessage("You meditated recently, no endurance benefits were granted.");
+  if (this == thePlayer) {
+    crow_endurance.onMeditationFinished(simulated_time);
   }
 }
