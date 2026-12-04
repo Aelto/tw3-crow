@@ -245,6 +245,11 @@ class CROWENDEnduranceManager extends IScriptable {
     }
   }
 
+  /// The runeword 10 triggered its stamina gain: it is dropped, the endurance
+  /// can only be increased by consuming food.
+  public function onRuneword10Triggerred() {
+  }
+
   /// True when the module may rewrite the drains of the player: ciri has her
   /// own gameplay rules, a missing or uninitialized ability manager cannot
   /// apply the module costs and dead players have nothing left to drain.

@@ -6,3 +6,15 @@ function MeditationRestoring(simulated_time: float) {
     crow_endurance.onMeditationFinished(simulated_time);
   }
 }
+
+// The runeword 10 triggers a stamina gain that bypasses the regeneration
+// effects entirely, the manager drops it.
+@wrapMethod(W3PlayerWitcher)
+function Runeword10Triggerred() {
+  if (this == thePlayer) {
+    crow_endurance.onRuneword10Triggerred();
+    return;
+  }
+
+  wrappedMethod();
+}
