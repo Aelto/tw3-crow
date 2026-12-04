@@ -47,7 +47,8 @@ function DrainStamina(
     if (cost > 0) {
       if (!CROWEND_isHealthDepleted()) {
         // while the health points are not depleted the actions consume health
-        // points, the endurance is left untouched.
+        // points, the endurance only pays the surcharge for their consumption
+        // through the vitality drain.
         this.DrainVitality(cost * CROWEND_getHealthCostMultiplier());
       }
       else {
