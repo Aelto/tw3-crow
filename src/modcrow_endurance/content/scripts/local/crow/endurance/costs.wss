@@ -18,18 +18,6 @@ function CROWEND_getEnduranceCostMultiplier(): float {
   return 1;
 }
 
-/// Converts a health points cost into an endurance cost: the amount of
-/// endurance lost is calculated from the percentage of health points that
-/// would otherwise be lost, a damage source removing 15% of the health points
-/// removes 15% of the endurance times the multiplier.
-function CROWEND_healthToEnduranceCost(health_cost: float): float {
-  var cost: float;
-
-  cost = health_cost / thePlayer.GetStatMax(BCS_Vitality);
-
-  return cost * thePlayer.GetStatMax(BCS_Stamina) * CROWEND_getEnduranceCostMultiplier();
-}
-
 /// While the health points are not depleted every health points consumption
 /// also takes a fraction of the endurance: the endurance loses the same
 /// percentage of its maximum as the percentage of health points lost, scaled
@@ -37,18 +25,6 @@ function CROWEND_healthToEnduranceCost(health_cost: float): float {
 /// the endurance by default.
 function CROWEND_getEnduranceSurchargeMultiplier(): float {
   return 0.2;
-}
-
-/// Converts a health points cost into the endurance surcharge paid for its
-/// consumption while the health points are not depleted, the percentage of
-/// health points lost being applied to the maximum endurance through the
-/// surcharge multiplier (see `CROWEND_getEnduranceSurchargeMultiplier`).
-function CROWEND_healthToEnduranceSurcharge(health_cost: float): float {
-  var cost: float;
-
-  cost = health_cost / thePlayer.GetStatMax(BCS_Vitality);
-
-  return cost * thePlayer.GetStatMax(BCS_Stamina) * CROWEND_getEnduranceSurchargeMultiplier();
 }
 
 /// The health points cost of starting a fast attack

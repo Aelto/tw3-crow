@@ -7,64 +7,17 @@ function DrainStamina(
   optional dt: float,
   optional cost_mult: float
 ) {
-  var ability_manager: W3AbilityManager;
-  var cost: float;
-  var delay: float;
+  var handled: bool;
   var player: CR4Player;
-  var apply_module: bool;
 
-  apply_module = this == thePlayer;
+  handled = false;
 
-  if (apply_module) {
+  if (this == thePlayer) {
     player = this as CR4Player;
-
-    // ciri has her own gameplay rules, the module does not apply to her
-    if (player && player.IsCiri()) {
-      apply_module = false;
-    }
-    else {
-      ability_manager = this.GetAbilityManager();
-      apply_module = ability_manager && ability_manager.IsInitialized() && this.IsAlive();
-    }
+    handled = player.crow_endurance.onStaminaDrain(action, fixed_cost, fixed_delay, ability_name, dt, cost_mult);
   }
 
-  if (apply_module) {
-    cost = CROWEND_getActionCost(action, dt, ability_name);
-
-    if (cost < 0) {
-      ability_manager.GetStaminaActionCost(
-        action,
-        cost,
-        delay,
-        fixed_cost,
-        fixed_delay,
-        ability_name,
-        dt,
-        cost_mult
-      );
-    }
-
-    if (cost > 0) {
-      if (!CROWEND_isHealthDepleted()) {
-        // while the health points are not depleted the actions consume health
-        // points, the endurance only pays the surcharge for their consumption
-        // through the vitality drain.
-        this.DrainVitality(cost * CROWEND_getHealthCostMultiplier());
-      }
-      else {
-        // the health points are depleted: the actions consume the endurance
-        // instead, the amount lost is derived from the percentage of health
-        // points the action would otherwise have cost.
-        ability_manager.DrainStamina(
-          ESAT_FixedValue,
-          CROWEND_healthToEnduranceCost(cost),
-          0
-        );
-      }
-    }
-
-    return;
+  if (!handled) {
+    wrappedMethod(action, fixed_cost, fixed_delay, ability_name, dt, cost_mult);
   }
-
-  wrappedMethod(action, fixed_cost, fixed_delay, ability_name, dt, cost_mult);
 }

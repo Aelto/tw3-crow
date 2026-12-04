@@ -78,6 +78,63 @@ class CROWENDEnduranceManager extends IScriptable {
     return false;
   }
 
+  /// A stamina cost is being drained from the player (actions, signs and
+  /// every other vanilla stamina consumer). When the module covers the drain
+  /// it is rewritten here and true is returned so the vanilla drain is
+  /// skipped, otherwise false is returned and the vanilla drain runs.
+  public function onStaminaDrain(
+    action: EStaminaActionType,
+    optional fixed_cost: float,
+    optional fixed_delay: float,
+    optional ability_name: name,
+    optional dt: float,
+    optional cost_mult: float
+  ): bool {
+    var ability_manager: W3AbilityManager;
+    var cost: float;
+    var delay: float;
+
+    if (!canUseModule()) {
+      return false;
+    }
+
+    cost = getActionCost(action, dt, ability_name);
+
+    ability_manager = player.GetAbilityManager();
+
+    if (cost < 0) {
+      ability_manager.GetStaminaActionCost(
+        action,
+        cost,
+        delay,
+        fixed_cost,
+        fixed_delay,
+        ability_name,
+        dt,
+        cost_mult
+      );
+    }
+
+    if (cost <= 0) {
+      return true;
+    }
+
+    if (!isHealthDepleted()) {
+      // while the health points are not depleted the actions consume health
+      // points, the endurance only pays the surcharge for their consumption
+      // through the vitality drain.
+      player.DrainVitality(cost * CROWEND_getHealthCostMultiplier());
+    }
+    else {
+      // the health points are depleted: the actions consume the endurance
+      // instead, the amount lost is derived from the percentage of health
+      // points the action would otherwise have cost.
+      ability_manager.DrainStamina(ESAT_FixedValue, healthToEnduranceCost(cost), 0);
+    }
+
+    return true;
+  }
+
   /// True when the module may rewrite the drains of the player: ciri has her
   /// own gameplay rules, a missing or uninitialized ability manager cannot
   /// apply the module costs and dead players have nothing left to drain.
@@ -121,5 +178,47 @@ class CROWENDEnduranceManager extends IScriptable {
     cost = health_cost / player.GetStatMax(BCS_Vitality);
 
     return cost * player.GetStatMax(BCS_Stamina) * CROWEND_getEnduranceSurchargeMultiplier();
+  }
+
+  /// Returns the health points cost of an action covered by the module, the
+  /// continuous drains (whirl, rend, sign streams) are per second values
+  /// scaled by the `dt` of the drain.
+  ///
+  /// Returns -1 when the action is not covered by the module, those keep
+  /// their vanilla cost.
+  private function getActionCost(
+    action: EStaminaActionType,
+    dt: float,
+    ability_name: name
+  ): float {
+    var cost: float;
+
+    if (action == ESAT_LightAttack) {
+      cost = CROWEND_getFastAttackCost();
+    }
+    else if (action == ESAT_HeavyAttack || action == ESAT_SuperHeavyAttack) {
+      cost = CROWEND_getHeavyAttackCost();
+    }
+    else if (action == ESAT_Dodge || action == ESAT_Roll || action == ESAT_Evade) {
+      cost = CROWEND_getDodgeCost();
+    }
+    else if (action == ESAT_Ability) {
+      // whirl & rend are heavy attacks, every other ability is a sign
+      if (ability_name == 'sword_s1' || ability_name == 'sword_s2') {
+        cost = CROWEND_getHeavyAttackCost();
+      }
+      else {
+        cost = CROWEND_getSignCost();
+      }
+    }
+    else {
+      return -1;
+    }
+
+    if (dt > 0) {
+      cost *= dt;
+    }
+
+    return cost;
   }
 }
