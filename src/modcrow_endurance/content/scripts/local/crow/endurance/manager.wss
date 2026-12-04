@@ -11,6 +11,11 @@ class CROWENDEnduranceManager extends IScriptable {
   // the player the manager is attached to, set when the player spawns
   private var player: CR4Player;
 
+  // the endurance gain of the food item being consumed, it is computed before
+  // the vanilla consumption removes the item from the inventory (its quality
+  // would not be readable anymore) and granted once the consumption succeeded
+  private var pending_food_gain: float;
+
   /// The player spawned: the manager keeps its reference, every module rule
   /// applies to it.
   public function onSpawned(spawned_player: CR4Player) {
@@ -135,6 +140,51 @@ class CROWENDEnduranceManager extends IScriptable {
     return true;
   }
 
+  /// The player started consuming an item: when it is a food item the
+  /// endurance gain is computed now (before the vanilla consumption removes
+  /// the item) and true is returned, otherwise false.
+  public function onItemConsuming(item_id: SItemUniqueId, inv: CInventoryComponent): bool {
+    pending_food_gain = 0;
+
+    if (!isFoodItem(item_id, inv)) {
+      return false;
+    }
+
+    pending_food_gain = getFoodEnduranceGain(item_id, inv, player.IsInCombat());
+
+    return true;
+  }
+
+  /// The vanilla consumption of the item finished: the pending endurance gain
+  /// is granted when the item was actually consumed.
+  public function onItemConsumed(item_id: SItemUniqueId, consumed: bool) {
+    if (consumed && pending_food_gain > 0) {
+      grantEndurance(pending_food_gain);
+    }
+
+    pending_food_gain = 0;
+  }
+
+  /// An item tooltip is being built: when the item is a food item the line to
+  /// append to its description is returned, an empty string otherwise. The
+  /// tooltip displays the untouched gain, the combat reduction applies when
+  /// the food is consumed.
+  public function onItemTooltip(item: SItemUniqueId, inv: CInventoryComponent): string {
+    var gain: float;
+
+    if (!isFoodItem(item, inv)) {
+      return "";
+    }
+
+    gain = getFoodEnduranceGain(item, inv, false);
+
+    if (gain <= 0) {
+      return "";
+    }
+
+    return "<br/>Endurance +" + NoTrailZeros(RoundMath(gain));
+  }
+
   /// True when the module may rewrite the drains of the player: ciri has her
   /// own gameplay rules, a missing or uninitialized ability manager cannot
   /// apply the module costs and dead players have nothing left to drain.
@@ -220,5 +270,49 @@ class CROWENDEnduranceManager extends IScriptable {
     }
 
     return cost;
+  }
+
+  /// Adds endurance (stamina under the hood) to the player.
+  private function grantEndurance(amount: float) {
+    var ability_manager: W3AbilityManager;
+
+    ability_manager = player.GetAbilityManager();
+
+    if (ability_manager) {
+      ability_manager.GainStat(BCS_Stamina, amount);
+    }
+  }
+
+  /// True when the item is an edible or a drink, the alcohols are excluded as
+  /// they are handled by their own vanilla gameplay rules.
+  private function isFoodItem(item_id: SItemUniqueId, inv: CInventoryComponent): bool {
+    if (inv.ItemHasTag(item_id, 'Alcohol')) {
+      return false;
+    }
+
+    return inv.ItemHasTag(item_id, 'Edibles') || inv.ItemHasTag(item_id, 'Drinks');
+  }
+
+  /// Returns the amount of endurance restored by consuming the item: the base
+  /// value (see `CROWEND_getFoodEnduranceMultiplier`) is multiplied by the
+  /// quality level of the item and reduced while in combat (see
+  /// `CROWEND_getFoodEnduranceCombatMultiplier`).
+  ///
+  /// When `in_combat` is false the untouched gain is returned, it is the
+  /// value displayed by the item tooltips.
+  private function getFoodEnduranceGain(
+    item_id: SItemUniqueId,
+    inv: CInventoryComponent,
+    in_combat: bool
+  ): float {
+    var gain: float;
+
+    gain = inv.GetItemQuality(item_id) * CROWEND_getFoodEnduranceMultiplier();
+
+    if (in_combat) {
+      gain *= CROWEND_getFoodEnduranceCombatMultiplier();
+    }
+
+    return gain;
   }
 }

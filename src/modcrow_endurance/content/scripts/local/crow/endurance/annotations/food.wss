@@ -1,27 +1,14 @@
 @wrapMethod(CR4Player)
 function ConsumeItem(item_id: SItemUniqueId): bool {
-  var ability_manager: W3AbilityManager;
-  var gain: float;
-  var result: bool;
   var is_food: bool;
+  var result: bool;
 
-  is_food = this == thePlayer && this.inv.IsIdValid(item_id) && CROWEND_isFoodItem(item_id, this.inv);
-
-  if (is_food) {
-    // the gain is computed before the vanilla consumption, the item is
-    // removed from the inventory by it and its quality would not be readable
-    // anymore.
-    gain = CROWEND_getFoodEnduranceGain(item_id, this.inv, this.IsInCombat());
-  }
+  is_food = this == thePlayer && crow_endurance.onItemConsuming(item_id, this.inv);
 
   result = wrappedMethod(item_id);
 
-  if (is_food && result && gain > 0) {
-    ability_manager = this.GetAbilityManager();
-
-    if (ability_manager) {
-      ability_manager.GainStat(BCS_Stamina, gain);
-    }
+  if (is_food) {
+    crow_endurance.onItemConsumed(item_id, result);
   }
 
   return result;
@@ -35,31 +22,19 @@ function GetBaseItemData(
   optional compare_with_item: SItemUniqueId,
   optional compare_item_inv: CInventoryComponent
 ): CScriptedFlashObject {
-  var tooltip_data: CScriptedFlashObject;
   var description: string;
-  var gain: float;
+  var tooltip_data: CScriptedFlashObject;
 
   tooltip_data = wrappedMethod(item, item_inv_component, is_shop_item, compare_with_item, compare_item_inv);
 
-  if (!tooltip_data || !item_inv_component.IsIdValid(item)) {
-    return tooltip_data;
+  if (tooltip_data && item_inv_component.IsIdValid(item) && thePlayer) {
+    description = thePlayer.crow_endurance.onItemTooltip(item, item_inv_component);
+
+    if (description != "") {
+      description = tooltip_data.GetMemberFlashString("Description") + description;
+      tooltip_data.SetMemberFlashString("Description", description);
+    }
   }
-
-  if (!CROWEND_isFoodItem(item, item_inv_component)) {
-    return tooltip_data;
-  }
-
-  // the tooltip displays the untouched gain, the combat reduction applies
-  // when the food is consumed.
-  gain = CROWEND_getFoodEnduranceGain(item, item_inv_component, false);
-
-  if (gain <= 0) {
-    return tooltip_data;
-  }
-
-  description = tooltip_data.GetMemberFlashString("Description");
-  description += "<br/>Endurance +" + NoTrailZeros(RoundMath(gain));
-  tooltip_data.SetMemberFlashString("Description", description);
 
   return tooltip_data;
 }
