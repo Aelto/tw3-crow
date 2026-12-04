@@ -1,25 +1,17 @@
-// Safety net on top of the stamina regeneration being multiplied down to 0
-// (see annotations/regeneration.wss): vanilla bypasses `SetEffectValue` while
-// guarding (it reads the `staminaRegenGuarded` attribute directly) and the
-// other stamina regeneration effects read their ability attributes directly,
-// they all funnel through here. The endurance can only be increased by
-// consuming food.
+// Safety net on top of the stamina regeneration being multiplied down to 0:
+// the stamina updates cached by the effect managers are dropped by the
+// manager (see `onStatUpdateCached`).
 @wrapMethod(W3EffectManager)
 function CacheStatUpdate(stat: EBaseCharacterStats, value: float) {
-  if (stat == BCS_Stamina && this.ownerIsWitcher) {
-    return;
+  var blocked: bool;
+
+  blocked = false;
+
+  if (thePlayer && this.ownerIsWitcher) {
+    blocked = thePlayer.crow_endurance.onStatUpdateCached(stat);
   }
 
-  wrappedMethod(stat, value);
-}
-
-// The runeword 10 triggers a stamina gain that bypasses the regeneration
-// effects entirely, the endurance can only be increased by consuming food.
-@wrapMethod(W3PlayerWitcher)
-function Runeword10Triggerred() {
-  if (this == thePlayer) {
-    return;
+  if (!blocked) {
+    wrappedMethod(stat, value);
   }
-
-  wrappedMethod();
 }

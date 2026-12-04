@@ -250,6 +250,17 @@ class CROWENDEnduranceManager extends IScriptable {
   public function onRuneword10Triggerred() {
   }
 
+  /// A stat update is being cached by the effect manager: true is returned
+  /// when the update has to be dropped, the stamina updates are dropped as a
+  /// safety net on top of the stamina regeneration being multiplied down to
+  /// 0 (see `annotations/regeneration.wss`): vanilla bypasses
+  /// `SetEffectValue` while guarding (it reads the `staminaRegenGuarded`
+  /// attribute directly) and the other stamina regeneration effects read
+  /// their ability attributes directly.
+  public function onStatUpdateCached(stat: EBaseCharacterStats): bool {
+    return stat == BCS_Stamina;
+  }
+
   /// True when the module may rewrite the drains of the player: ciri has her
   /// own gameplay rules, a missing or uninitialized ability manager cannot
   /// apply the module costs and dead players have nothing left to drain.
