@@ -1,0 +1,17 @@
+// Safety net on top of the stamina regeneration being multiplied down to 0:
+// the stamina updates cached by the effect managers are dropped by the
+// manager (see `onStatUpdateCached`).
+@wrapMethod(W3EffectManager)
+function CacheStatUpdate(stat: EBaseCharacterStats, value: float) {
+  var blocked: bool;
+
+  blocked = false;
+
+  if (thePlayer && this.ownerIsWitcher) {
+    blocked = thePlayer.crow_endurance.onStatUpdateCached(stat);
+  }
+
+  if (!blocked) {
+    wrappedMethod(stat, value);
+  }
+}

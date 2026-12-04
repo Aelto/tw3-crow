@@ -1,0 +1,61 @@
+/// The health points level under which the health points are considered
+/// depleted and the endurance takes over. It is kept above 0 so none of the
+/// vanilla death checks can ever validate by mistake.
+function CROWEND_getHealthDepletedLevel(): float {
+  return 50;
+}
+
+/// The global multiplier applied to the health points cost of every action
+/// covered by the module, it is common to all the other costs.
+function CROWEND_getHealthCostMultiplier(): float {
+  return 1;
+}
+
+/// When the health points are depleted the endurance (stamina under the hood)
+/// is consumed instead, this global multiplier defines how much of the health
+/// points cost it takes.
+function CROWEND_getEnduranceCostMultiplier(): float {
+  return 1;
+}
+
+/// While the health points are not depleted every health points consumption
+/// also takes a fraction of the endurance: the endurance loses the same
+/// percentage of its maximum as the percentage of health points lost, scaled
+/// by this multiplier. A hit removing 10% of the health points removes 2% of
+/// the endurance by default.
+function CROWEND_getEnduranceSurchargeMultiplier(): float {
+  return 0.2;
+}
+
+/// The health points cost of starting a fast attack
+function CROWEND_getFastAttackCost(): float {
+  return 10;
+}
+
+/// The health points cost of starting a heavy attack
+function CROWEND_getHeavyAttackCost(): float {
+  return 15;
+}
+
+/// The health points cost of dodging or rolling
+function CROWEND_getDodgeCost(): float {
+  return 50;
+}
+
+/// The health points cost of casting a sign
+function CROWEND_getSignCost(): float {
+  return 150;
+}
+
+/// The base amount of endurance restored by consuming food, it is multiplied
+/// by the quality level of the consumed item.
+function CROWEND_getFoodEnduranceMultiplier(): float {
+  return 5;
+}
+
+/// The multiplier applied to the endurance restored by consuming food while
+/// in combat: it controls the reduction (or the increase if it were above 1)
+/// of the endurance gain.
+function CROWEND_getFoodEnduranceCombatMultiplier(): float {
+  return 0.5;
+}

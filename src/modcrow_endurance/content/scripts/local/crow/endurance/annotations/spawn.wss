@@ -1,0 +1,16 @@
+// The manager instance is stored on the player itself, every wrapper reaches
+// it through this field, it is guaranteed to be set once the player spawned.
+@addField(CR4Player)
+var crow_endurance: CROWENDEnduranceManager;
+
+// The manager is created when the player spawns.
+@wrapMethod(CR4Player)
+function OnSpawned(spawn_data: SEntitySpawnData) {
+  if (!crow_endurance) {
+    crow_endurance = new CROWENDEnduranceManager in this;
+  }
+
+  wrappedMethod(spawn_data);
+
+  crow_endurance.onSpawned(this);
+}

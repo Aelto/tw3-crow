@@ -1,0 +1,40 @@
+@wrapMethod(CR4Player)
+function ConsumeItem(item_id: SItemUniqueId): bool {
+  var is_food: bool;
+  var result: bool;
+
+  is_food = this == thePlayer && crow_endurance.onItemConsuming(item_id, this.inv);
+
+  result = wrappedMethod(item_id);
+
+  if (is_food) {
+    crow_endurance.onItemConsumed(item_id, result);
+  }
+
+  return result;
+}
+
+@wrapMethod(W3TooltipComponent)
+function GetBaseItemData(
+  item: SItemUniqueId,
+  item_inv_component: CInventoryComponent,
+  optional is_shop_item: bool,
+  optional compare_with_item: SItemUniqueId,
+  optional compare_item_inv: CInventoryComponent
+): CScriptedFlashObject {
+  var description: string;
+  var tooltip_data: CScriptedFlashObject;
+
+  tooltip_data = wrappedMethod(item, item_inv_component, is_shop_item, compare_with_item, compare_item_inv);
+
+  if (tooltip_data && item_inv_component.IsIdValid(item) && thePlayer) {
+    description = thePlayer.crow_endurance.onItemTooltip(item, item_inv_component);
+
+    if (description != "") {
+      description = tooltip_data.GetMemberFlashString("Description") + description;
+      tooltip_data.SetMemberFlashString("Description", description);
+    }
+  }
+
+  return tooltip_data;
+}

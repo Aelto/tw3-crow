@@ -1,0 +1,48 @@
+/// The module owns the passive health regeneration: rather than stacking its
+/// own regeneration on top of the vanilla one it adjusts the amount of health
+/// the vanilla auto vitality regeneration effect provides, both during and
+/// outside of combat. The amounts come from the manager events.
+@wrapMethod(W3Effect_AutoVitalityRegen)
+function SetEffectValue() {
+  var regen: float;
+
+  wrappedMethod();
+
+  if (!isOnPlayer) {
+    return;
+  }
+
+  // the effectValue components translate to `valueAdditive
+  // + valueMultiplicative * max vitality` health points per second, setting
+  // the additive to the module value makes the regen exact.
+  regen = thePlayer.crow_endurance.onVitalityRegenEffectValueSet(thePlayer.IsInCombat());
+
+  effectValue.valueAdditive = regen;
+  effectValue.valueMultiplicative = 0;
+  effectValue.valueBase = 0;
+
+  // the vanilla wrapper adds the accessibility auto heal bonus on top of the
+  // regen, it is preserved.
+  if (isAccessibilityAutoHealOn) {
+    effectValue.valueAdditive += accessibilityMulCurr;
+  }
+}
+
+/// The vanilla stamina regeneration is multiplied down to 0, the multiplier
+/// comes from the manager (see `onStaminaRegenEffectValueSet`).
+@wrapMethod(W3Effect_AutoStaminaRegen)
+function SetEffectValue() {
+  var multiplier: float;
+
+  wrappedMethod();
+
+  if (!isOnPlayer) {
+    return;
+  }
+
+  multiplier = thePlayer.crow_endurance.onStaminaRegenEffectValueSet();
+
+  effectValue.valueAdditive *= multiplier;
+  effectValue.valueMultiplicative *= multiplier;
+  effectValue.valueBase *= multiplier;
+}

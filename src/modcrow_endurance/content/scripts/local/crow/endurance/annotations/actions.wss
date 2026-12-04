@@ -1,0 +1,21 @@
+@wrapMethod(CActor)
+function DrainStamina(
+  action: EStaminaActionType,
+  optional fixed_cost: float,
+  optional fixed_delay: float,
+  optional ability_name: name,
+  optional dt: float,
+  optional cost_mult: float
+) {
+  var handled: bool;
+
+  handled = false;
+
+  if (this == thePlayer) {
+    handled = thePlayer.crow_endurance.onStaminaDrain(action, fixed_cost, fixed_delay, ability_name, dt, cost_mult);
+  }
+
+  if (!handled) {
+    wrappedMethod(action, fixed_cost, fixed_delay, ability_name, dt, cost_mult);
+  }
+}

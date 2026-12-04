@@ -1,0 +1,19 @@
+/// The passive health points regeneration per second while in combat, the
+/// out of combat regeneration is faster (see
+/// `CROWEND_getOutOfCombatRegenerationMultiplier`).
+function CROWEND_getHealthRegenerationPerSecond(): float {
+  return 15;
+}
+
+/// The multiplier applied to the passive health points regeneration while
+/// outside of combat.
+function CROWEND_getOutOfCombatRegenerationMultiplier(): float {
+  return 2;
+}
+
+/// The multiplier applied to the vanilla stamina regeneration: 0 by default,
+/// the endurance cannot be regenerated automatically and can only be
+/// increased by consuming food.
+function CROWEND_getStaminaRegenerationMultiplier(): float {
+  return 0;
+}
