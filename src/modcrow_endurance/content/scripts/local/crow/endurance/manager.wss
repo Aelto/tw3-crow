@@ -1,0 +1,19 @@
+/// The manager of the endurance module: a single instance lives on the player
+/// (created on spawn, see `annotations/spawn.wss`) and every vanilla wrapper
+/// only translates the vanilla events into the public `on` events of this
+/// class, all the module logic lives here.
+///
+/// The methods are private by default, the public ones are the `on` events
+/// reacting to the changes of the vanilla gameplay. The balancing knobs
+/// remain global functions (see `costs.wss`, `regeneration.wss` and
+/// `meditation.wss`).
+class CROWENDEnduranceManager extends IScriptable {
+  // the player the manager is attached to, set when the player spawns
+  private var player: CR4Player;
+
+  /// The player spawned: the manager keeps its reference, every module rule
+  /// applies to it.
+  public function onSpawned(spawned_player: CR4Player) {
+    player = spawned_player;
+  }
+}
