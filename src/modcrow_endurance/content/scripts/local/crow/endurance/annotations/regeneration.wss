@@ -1,10 +1,11 @@
 /// The module owns the passive health regeneration: rather than stacking its
 /// own regeneration on top of the vanilla one it adjusts the amount of health
 /// the vanilla auto vitality regeneration effect provides, both during and
-/// outside of combat.
+/// outside of combat. The amounts come from the manager events.
 @wrapMethod(W3Effect_AutoVitalityRegen)
 function SetEffectValue() {
-  var in_combat: bool;
+  var player: CR4Player;
+  var regen: float;
 
   wrappedMethod();
 
@@ -12,21 +13,20 @@ function SetEffectValue() {
     return;
   }
 
-  in_combat = false;
-  if (cachedPlayer) {
-    in_combat = cachedPlayer.IsInCombat();
+  player = cachedPlayer;
+
+  if (!player) {
+    return;
   }
 
   // the effectValue components translate to `valueAdditive
   // + valueMultiplicative * max vitality` health points per second, setting
   // the additive to the module value makes the regen exact.
-  effectValue.valueAdditive = CROWEND_getHealthRegenerationPerSecond();
+  regen = player.crow_endurance.onVitalityRegenEffectValueSet(player.IsInCombat());
+
+  effectValue.valueAdditive = regen;
   effectValue.valueMultiplicative = 0;
   effectValue.valueBase = 0;
-
-  if (!in_combat) {
-    effectValue.valueAdditive *= CROWEND_getOutOfCombatRegenerationMultiplier();
-  }
 
   // the vanilla wrapper adds the accessibility auto heal bonus on top of the
   // regen, it is preserved.
@@ -35,12 +35,12 @@ function SetEffectValue() {
   }
 }
 
-/// The vanilla stamina regeneration is multiplied down to 0, the endurance
-/// cannot be regenerated automatically and can only be increased by consuming
-/// food (see `CROWEND_getStaminaRegenerationMultiplier`).
+/// The vanilla stamina regeneration is multiplied down to 0, the multiplier
+/// comes from the manager (see `onStaminaRegenEffectValueSet`).
 @wrapMethod(W3Effect_AutoStaminaRegen)
 function SetEffectValue() {
   var multiplier: float;
+  var player: CR4Player;
 
   wrappedMethod();
 
@@ -48,7 +48,13 @@ function SetEffectValue() {
     return;
   }
 
-  multiplier = CROWEND_getStaminaRegenerationMultiplier();
+  player = cachedPlayer;
+
+  if (!player) {
+    return;
+  }
+
+  multiplier = player.crow_endurance.onStaminaRegenEffectValueSet();
 
   effectValue.valueAdditive *= multiplier;
   effectValue.valueMultiplicative *= multiplier;

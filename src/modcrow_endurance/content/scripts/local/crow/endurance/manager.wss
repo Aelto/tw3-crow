@@ -261,6 +261,29 @@ class CROWENDEnduranceManager extends IScriptable {
     return stat == BCS_Stamina;
   }
 
+  /// The vanilla auto vitality regeneration effect sets its value: the
+  /// additive health points per second owned by the module is returned, it
+  /// already includes the out of combat bonus when it applies.
+  public function onVitalityRegenEffectValueSet(in_combat: bool): float {
+    var regen: float;
+
+    regen = CROWEND_getHealthRegenerationPerSecond();
+
+    if (!in_combat) {
+      regen *= CROWEND_getOutOfCombatRegenerationMultiplier();
+    }
+
+    return regen;
+  }
+
+  /// The vanilla auto stamina regeneration effect sets its value: the
+  /// multiplier the effect value components have to be scaled by is
+  /// returned, 0 by default since the endurance cannot be regenerated
+  /// automatically and can only be increased by consuming food.
+  public function onStaminaRegenEffectValueSet(): float {
+    return CROWEND_getStaminaRegenerationMultiplier();
+  }
+
   /// True when the module may rewrite the drains of the player: ciri has her
   /// own gameplay rules, a missing or uninitialized ability manager cannot
   /// apply the module costs and dead players have nothing left to drain.
